@@ -29,8 +29,10 @@ export const tokenStorage = {
 
 /** Cliente HTTP compartilhado. A URL vem de VITE_API_URL (frontend/.env). */
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
-  timeout: 15000,
+  // Sem VITE_API_URL, usa /api no mesmo domínio (deploy na Vercel com front + API juntos)
+  baseURL: import.meta.env.VITE_API_URL || '/api',
+  // Folga para o "cold start" da função serverless + conexão com o banco
+  timeout: 30000,
 });
 
 // Envia o token em todas as requisições

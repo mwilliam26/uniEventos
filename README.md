@@ -45,6 +45,8 @@ UniEventos/
 │   │   ├── hooks/             # useAuth, useApi, useFormulario, useConfirm, useMinhasInscricoes...
 │   │   └── utils/             # formatação, validação, constantes, toasts
 │   └── .env.example           # VITE_API_URL
+├── api/index.js               # Entrada da API como função serverless (Vercel)
+├── vercel.json                # Configuração do deploy na Vercel
 ├── requests.http              # Requisições de exemplo (REST Client)
 ├── .env.example
 └── package.json
@@ -219,6 +221,31 @@ O QR code contém o link `/admin/check-in?codigo=XXXX`: se a equipe ler com a c�
 | `npm run dev:all` | API + front juntos |
 | `npm run install:all` | Instala dependências da API e do front |
 | `npm run front:build` | Build de produção do front (`frontend/dist`) |
+
+## ☁️ Deploy na Vercel (front + API juntos)
+
+O projeto já está pronto para a Vercel em **um único projeto**: o front vira o site e a API roda como função serverless em `/api` (mesmo domínio, sem CORS). Arquivos envolvidos: `vercel.json` e `api/index.js`.
+
+1. Em <https://vercel.com>, entre com o GitHub e clique em **Add New → Project**.
+2. Importe o repositório `uniEventos`. Deixe **Root Directory** na raiz (`./`) e **Framework Preset** como **Other** — build, instalação e saída já vêm do `vercel.json`.
+3. Em **Environment Variables**, cadastre:
+
+| Variável | Valor |
+| --- | --- |
+| `MONGO_URI` | String de conexão do Atlas (a mesma do `.env`) |
+| `JWT_SECRET` | Valor longo e aleatório (gere com o comando da seção do `.env`) |
+| `NODE_ENV` | `production` |
+
+4. Clique em **Deploy**. Ao final, o site fica em `https://<seu-projeto>.vercel.app`:
+   - Site: `/` · Painel: `/admin` · Check-in: `/admin/check-in`
+   - API: `/api/...` · Swagger: `/api/docs`
+5. A cada `git push` na `main`, a Vercel publica a nova versão sozinha.
+
+**Atenção**
+- No Atlas, o **Network Access** precisa permitir `0.0.0.0/0` (a Vercel usa IPs variáveis).
+- **Troque a senha do admin** de exemplo antes de divulgar o link: `npm run criar-admin -- admin@unieventos.com UmaSenhaForte` (redefine a senha sem apagar dados). As contas de participante de exemplo do seed também usam senha fraca — rode o seed apenas em ambiente de testes.
+- A primeira requisição depois de um tempo parado pode levar alguns segundos (*cold start* da função + conexão com o banco).
+- Com o site em **https**, a câmera do check-in funciona em qualquer celular.
 
 ## 🎨 Guia para quem vai trabalhar no design
 

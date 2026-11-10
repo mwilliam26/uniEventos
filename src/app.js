@@ -10,8 +10,15 @@ const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
 
+// Atrás de proxy (Vercel/Render): necessário para o rate limit enxergar o IP real
+if (process.env.NODE_ENV === 'production' || process.env.VERCEL) app.set('trust proxy', 1);
+
+// CORS: por padrão aceita qualquer origem; em produção pode ser restrito com
+// CORS_ORIGIN=https://meusite.vercel.app (várias separadas por vírgula)
+const origens = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()).filter(Boolean);
+
 // Middlewares globais
-app.use(cors());
+app.use(cors(origens?.length ? { origin: origens } : undefined));
 app.use(express.json({ limit: '1mb' }));
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
@@ -20,14 +27,17 @@ app.get('/', (req, res) => {
   res.json({
     nome: 'UniEventos API',
     versao: '1.0.0',
-    documentacao: '/api-docs',
+    documentacao: '/api-docs (ou /api/docs)',
     status: 'online',
   });
 });
 
 // Documentação Swagger
-app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, { customSiteTitle: 'UniEventos API - Docs' }));
+// Disponível em /api-docs (local) e /api/docs (na Vercel, onde tudo da API fica sob /api)
+const docs = swaggerUi.setup(swaggerSpec, { customSiteTitle: 'UniEventos API - Docs' });
+app.get(['/api-docs.json', '/api/docs.json'], (req, res) => res.json(swaggerSpec));
+app.use('/api-docs', swaggerUi.serve, docs);
+app.use('/api/docs', swaggerUi.serve, docs);
 
 // Rotas da API
 app.use('/api', routes);

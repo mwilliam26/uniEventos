@@ -1,0 +1,51 @@
+{
+  "name": "unieventos",
+  "version": "1.0.0",
+  "description": "API REST de gestão de eventos acadêmicos (OAT2 - Desenvolvimento de API's)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed": "node src/seed/seed.js",
+    "criar-admin": "node src/seed/criarAdmin.js",
+    "front:install": "npm --prefix frontend install",
+    "front:dev": "npm --prefix frontend run dev",
+    "front:build": "npm --prefix frontend run build",
+    "install:all": "npm install && npm run front:install",
+    "dev:all": "concurrently -k -n api,front -c blue,magenta \"npm run dev\" \"npm run front:dev\""
+  },
+  "keywords": [
+    "api",
+    "rest",
+    "express",
+    "mongodb",
+    "mongoose",
+    "eventos"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.4",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.24.8",
+    "morgan": "^1.12.1",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7",
+    "nodemon": "3.1.11"
+  },
+  "nodemonConfig": {
+    "watch": [
+      "src"
+    ],
+    "ext": "js,json"
+  }
+}

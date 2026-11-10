@@ -1,0 +1,394 @@
+###############################################################################
+# UniEventos API — requisições de exemplo
+# Use com a extensão "REST Client" do VS Code (humao.rest-client).
+# Execute de cima para baixo: as requisições nomeadas (# @name) guardam os
+# IDs criados para serem usados nas seguintes.
+###############################################################################
+
+@baseUrl = http://localhost:3000/api
+@idInvalido = 123
+# Token do admin (preenchido pelo login abaixo — execute-o primeiro)
+@token = {{login.response.body.token}}
+
+### Raiz da API
+GET http://localhost:3000/
+
+###############################################################################
+# AUTENTICAÇÃO — execute o login do admin antes das demais requisições
+# (credenciais criadas pelo "npm run seed"; definidas em ADMIN_EMAIL/ADMIN_SENHA no .env)
+###############################################################################
+
+### Login do administrador
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@unieventos.com",
+  "senha": "admin123"
+}
+
+### Usuário logado
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### [401] Rota de admin sem token
+GET {{baseUrl}}/participantes
+
+### [401] Login com senha errada
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@unieventos.com",
+  "senha": "errada"
+}
+
+###############################################################################
+# PALESTRANTES
+###############################################################################
+
+### Criar palestrante
+# @name criarPalestrante
+POST {{baseUrl}}/palestrantes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Roberta Nunes",
+  "email": "roberta.nunes@uni.edu.br",
+  "bio": "Arquiteta de software e entusiasta de cloud.",
+  "area": "Computação em Nuvem"
+}
+
+### Listar palestrantes (paginação + ordenação + filtro)
+GET {{baseUrl}}/palestrantes?page=1&limit=5&sort=nome&area=dados
+Authorization: Bearer {{token}}
+
+### Buscar palestrante por ID
+GET {{baseUrl}}/palestrantes/{{criarPalestrante.response.body._id}}
+Authorization: Bearer {{token}}
+
+### Atualizar palestrante
+PUT {{baseUrl}}/palestrantes/{{criarPalestrante.response.body._id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "bio": "Arquiteta de software, AWS Hero."
+}
+
+### [400] Criar palestrante com dados inválidos
+POST {{baseUrl}}/palestrantes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "",
+  "email": "email-invalido"
+}
+
+### [409] Criar palestrante com e-mail duplicado
+POST {{baseUrl}}/palestrantes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Outra Roberta",
+  "email": "roberta.nunes@uni.edu.br"
+}
+
+### [400] ID inválido
+GET {{baseUrl}}/palestrantes/{{idInvalido}}
+Authorization: Bearer {{token}}
+
+###############################################################################
+# PARTICIPANTES
+###############################################################################
+
+### Criar participante
+# @name criarParticipante
+POST {{baseUrl}}/participantes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Thiago Moreira",
+  "email": "thiago.moreira@aluno.uni.edu.br",
+  "curso": "Ciência da Computação",
+  "telefone": "(11) 90000-1234"
+}
+
+### Criar segundo participante
+# @name criarParticipante2
+POST {{baseUrl}}/participantes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Larissa Prado",
+  "email": "larissa.prado@aluno.uni.edu.br",
+  "curso": "Sistemas de Informação"
+}
+
+### Listar participantes
+GET {{baseUrl}}/participantes?page=1&limit=10&sort=-createdAt
+Authorization: Bearer {{token}}
+
+### Buscar participante por ID
+GET {{baseUrl}}/participantes/{{criarParticipante.response.body._id}}
+Authorization: Bearer {{token}}
+
+### Atualizar participante
+PUT {{baseUrl}}/participantes/{{criarParticipante.response.body._id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "curso": "Engenharia de Software"
+}
+
+###############################################################################
+# EVENTOS
+###############################################################################
+
+### Criar evento (1 vaga, para testar vagas esgotadas)
+# @name criarEvento
+POST {{baseUrl}}/eventos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "Workshop de Docker",
+  "descricao": "Containers na prática",
+  "data": "2030-12-10T19:00:00.000Z",
+  "local": "Laboratório 3",
+  "vagas": 1,
+  "categoria": "workshop",
+  "palestrantes": ["{{criarPalestrante.response.body._id}}"]
+}
+
+### Listar eventos (filtros + busca + paginação + ordenação)
+GET {{baseUrl}}/eventos?status=aberto&categoria=workshop&busca=docker&local=lab&dataInicio=2026-01-01&dataFim=2030-12-31&page=1&limit=10&sort=data
+Authorization: Bearer {{token}}
+
+### Buscar evento por ID
+GET {{baseUrl}}/eventos/{{criarEvento.response.body._id}}
+Authorization: Bearer {{token}}
+
+### Atualizar evento
+PUT {{baseUrl}}/eventos/{{criarEvento.response.body._id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "local": "Auditório Central"
+}
+
+### Vagas do evento (total, ocupadas, disponíveis)
+GET {{baseUrl}}/eventos/{{criarEvento.response.body._id}}/vagas
+Authorization: Bearer {{token}}
+
+###############################################################################
+# INSCRIÇÕES + REGRAS DE NEGÓCIO
+###############################################################################
+
+### Criar inscrição
+# @name criarInscricao
+POST {{baseUrl}}/inscricoes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "participante": "{{criarParticipante.response.body._id}}",
+  "evento": "{{criarEvento.response.body._id}}"
+}
+
+### [409] Inscrição duplicada (mesmo participante, mesmo evento)
+POST {{baseUrl}}/inscricoes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "participante": "{{criarParticipante.response.body._id}}",
+  "evento": "{{criarEvento.response.body._id}}"
+}
+
+### [409] Vagas esgotadas (evento tem 1 vaga e ela já foi ocupada)
+POST {{baseUrl}}/inscricoes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "participante": "{{criarParticipante2.response.body._id}}",
+  "evento": "{{criarEvento.response.body._id}}"
+}
+
+### Listar inscritos do evento (populate)
+GET {{baseUrl}}/eventos/{{criarEvento.response.body._id}}/inscritos
+Authorization: Bearer {{token}}
+
+### Listar inscrições (filtros + paginação)
+GET {{baseUrl}}/inscricoes?evento={{criarEvento.response.body._id}}&status=confirmada&page=1&limit=10&sort=-dataInscricao
+Authorization: Bearer {{token}}
+
+### Buscar inscrição por ID
+GET {{baseUrl}}/inscricoes/{{criarInscricao.response.body._id}}
+Authorization: Bearer {{token}}
+
+### Registrar presença
+PATCH {{baseUrl}}/inscricoes/{{criarInscricao.response.body._id}}/presenca
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "presenca": true
+}
+
+### Atualizar inscrição (status/presença)
+PUT {{baseUrl}}/inscricoes/{{criarInscricao.response.body._id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "presenca": false
+}
+
+### Check-in: consultar inscrição pelo código do QR code
+GET {{baseUrl}}/inscricoes/codigo/{{criarInscricao.response.body.codigo}}
+Authorization: Bearer {{token}}
+
+### Check-in: validar QR code (registra a presença)
+POST {{baseUrl}}/inscricoes/codigo/{{criarInscricao.response.body.codigo}}/validar
+Authorization: Bearer {{token}}
+
+### [404] QR code inexistente
+GET {{baseUrl}}/inscricoes/codigo/AAAA-BBBB-CCCC
+Authorization: Bearer {{token}}
+
+### [409] Check-in repetido (presença já registrada)
+POST {{baseUrl}}/inscricoes/codigo/{{criarInscricao.response.body.codigo}}/validar
+Authorization: Bearer {{token}}
+
+### [409] Excluir participante com inscrição confirmada (bloqueado)
+DELETE {{baseUrl}}/participantes/{{criarParticipante.response.body._id}}
+Authorization: Bearer {{token}}
+
+### [409] Excluir evento com inscrição confirmada (bloqueado)
+DELETE {{baseUrl}}/eventos/{{criarEvento.response.body._id}}
+Authorization: Bearer {{token}}
+
+### [409] Excluir palestrante vinculado a evento (bloqueado)
+DELETE {{baseUrl}}/palestrantes/{{criarPalestrante.response.body._id}}
+Authorization: Bearer {{token}}
+
+### Cancelar inscrição (libera a vaga)
+PATCH {{baseUrl}}/inscricoes/{{criarInscricao.response.body._id}}/cancelar
+Authorization: Bearer {{token}}
+
+### Agora a vaga foi liberada: o segundo participante consegue se inscrever
+# @name criarInscricao2
+POST {{baseUrl}}/inscricoes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "participante": "{{criarParticipante2.response.body._id}}",
+  "evento": "{{criarEvento.response.body._id}}"
+}
+
+### Remover inscrição
+DELETE {{baseUrl}}/inscricoes/{{criarInscricao2.response.body._id}}
+Authorization: Bearer {{token}}
+
+###############################################################################
+# ÁREA DO PARTICIPANTE
+###############################################################################
+
+### Cadastro de participante (cria conta + participante e já devolve o token)
+# @name registro
+POST {{baseUrl}}/auth/registro
+Content-Type: application/json
+
+{
+  "nome": "Bruna Teixeira",
+  "email": "bruna.teixeira@aluno.uni.edu.br",
+  "senha": "senha123",
+  "curso": "Sistemas de Informação"
+}
+
+### Login do participante (alternativa ao cadastro)
+# @name loginParticipante
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "bruna.teixeira@aluno.uni.edu.br",
+  "senha": "senha123"
+}
+
+### Catálogo público de eventos abertos (não precisa de token)
+GET {{baseUrl}}/eventos?status=aberto&sort=data
+
+### Inscrever-me em um evento
+# @name minhaInscricao
+POST {{baseUrl}}/me/inscricoes
+Authorization: Bearer {{loginParticipante.response.body.token}}
+Content-Type: application/json
+
+{
+  "evento": "{{criarEvento.response.body._id}}"
+}
+
+### Minhas inscrições
+GET {{baseUrl}}/me/inscricoes
+Authorization: Bearer {{loginParticipante.response.body.token}}
+
+### Cancelar minha inscrição
+PATCH {{baseUrl}}/me/inscricoes/{{minhaInscricao.response.body._id}}/cancelar
+Authorization: Bearer {{loginParticipante.response.body.token}}
+
+### Meu perfil
+GET {{baseUrl}}/me/perfil
+Authorization: Bearer {{loginParticipante.response.body.token}}
+
+### Atualizar meu perfil
+PUT {{baseUrl}}/me/perfil
+Authorization: Bearer {{loginParticipante.response.body.token}}
+Content-Type: application/json
+
+{
+  "telefone": "(11) 95555-0000"
+}
+
+### [403] Participante tentando acessar rota de admin
+GET {{baseUrl}}/participantes
+Authorization: Bearer {{loginParticipante.response.body.token}}
+
+###############################################################################
+# RELATÓRIOS
+###############################################################################
+
+### Resumo (aggregate): eventos por categoria, mais concorridos e taxa de presença
+GET {{baseUrl}}/relatorios/resumo?limite=5
+Authorization: Bearer {{token}}
+
+###############################################################################
+# LIMPEZA (exclusões que agora são permitidas)
+###############################################################################
+
+### Excluir evento (sem inscrições confirmadas)
+DELETE {{baseUrl}}/eventos/{{criarEvento.response.body._id}}
+Authorization: Bearer {{token}}
+
+### Excluir palestrante (sem vínculos)
+DELETE {{baseUrl}}/palestrantes/{{criarPalestrante.response.body._id}}
+Authorization: Bearer {{token}}
+
+### Excluir participantes
+DELETE {{baseUrl}}/participantes/{{criarParticipante.response.body._id}}
+Authorization: Bearer {{token}}
+
+###
+DELETE {{baseUrl}}/participantes/{{criarParticipante2.response.body._id}}
+Authorization: Bearer {{token}}

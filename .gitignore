@@ -1,0 +1,25 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente (contêm senhas: NUNCA versionar)
+.env
+.env.local
+.env.*.local
+
+# Build do front
+dist/
+
+# Logs
+npm-debug.log*
+logs/
+*.log
+
+# Testes
+coverage/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/

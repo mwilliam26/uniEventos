@@ -21,4 +21,4 @@ export function extrairCodigo(texto = '') {
  * Conteúdo do QR code: link para a tela de check-in já com o código.
  * Assim, se a equipe ler com a câmera do celular, o link abre direto o check-in.
  */
-export const urlCheckin = (codigo) => `${window.location.origin}/admin/check-in?codigo=${codigo}`;
+export const urlCheckin = (codigo) => `${window.location.origin}/painel/check-in?codigo=${codigo}`;

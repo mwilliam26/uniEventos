@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { CalendarDays, ClipboardList, LayoutDashboard, LogIn, LogOut, Menu, UserRound, X } from 'lucide-react';
+import { CalendarDays, CalendarPlus, ClipboardList, LayoutDashboard, LogIn, LogOut, Menu, UserRound, X } from 'lucide-react';
 import Logo from './Logo';
 import { useAuth } from '../../hooks/useAuth';
 import { iniciais } from '../../utils/formatacao';
@@ -12,8 +12,23 @@ function linksPara(usuario) {
     links.push({ to: '/minhas-inscricoes', label: 'Minhas inscrições', icone: ClipboardList });
     links.push({ to: '/perfil', label: 'Meu perfil', icone: UserRound });
   }
-  if (usuario?.papel === 'admin') links.push({ to: '/admin', label: 'Painel admin', icone: LayoutDashboard });
+  // "Meus eventos" aparece para quem já organiza algum evento (e para o admin)
+  if (usuario?.papel === 'admin' || usuario?.eventosOrganizados > 0) {
+    links.push({ to: '/painel', label: usuario.papel === 'admin' ? 'Painel admin' : 'Meus eventos', icone: LayoutDashboard });
+  }
   return links;
+}
+
+/** Abre o painel já com o formulário de novo evento (visitante passa pelo login antes) */
+function BotaoCriarEvento({ className = '' }) {
+  return (
+    <Link
+      to="/painel/eventos?novo=1"
+      className={`inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium whitespace-nowrap text-white shadow-sm hover:bg-brand-700 ${className}`}
+    >
+      <CalendarPlus size={16} /> Criar evento
+    </Link>
+  );
 }
 
 const classeLink = ({ isActive }) =>
@@ -59,6 +74,7 @@ export default function LayoutPublico() {
           <div className="hidden items-center gap-3 md:flex">
             {usuario ? (
               <>
+                <BotaoCriarEvento />
                 <div className="flex items-center gap-2">
                   <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
                     {iniciais(usuario.nome)}
@@ -74,9 +90,10 @@ export default function LayoutPublico() {
                 <Link to="/login" className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
                   Entrar
                 </Link>
-                <Link to="/cadastro" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-700">
+                <Link to="/cadastro" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
                   Criar conta
                 </Link>
+                <BotaoCriarEvento />
               </>
             )}
           </div>
@@ -96,6 +113,7 @@ export default function LayoutPublico() {
                 </NavLink>
               ))}
             </nav>
+            <BotaoCriarEvento className="mt-3 w-full" />
             <div className="mt-3 border-t border-slate-100 pt-3">
               {usuario ? (
                 <div className="flex items-center justify-between">

@@ -29,6 +29,12 @@ async function autenticar(req, res, next) {
   next();
 }
 
+/** Como autenticar, mas segue sem usuário quando não há token (rotas públicas com extras para logados). */
+async function autenticarOpcional(req, res, next) {
+  if (!req.headers.authorization) return next();
+  return autenticar(req, res, next);
+}
+
 /** Permite o acesso apenas aos papéis informados (usar depois de autenticar). */
 const autorizar =
   (...papeis) =>
@@ -42,4 +48,4 @@ const autorizar =
 /** Atalho: autenticado + administrador */
 const somenteAdmin = [autenticar, autorizar('admin')];
 
-module.exports = { autenticar, autorizar, somenteAdmin };
+module.exports = { autenticar, autenticarOpcional, autorizar, somenteAdmin };

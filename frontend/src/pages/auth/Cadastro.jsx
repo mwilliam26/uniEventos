@@ -22,9 +22,12 @@ export default function Cadastro() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const redirect = params.get('redirect');
+  // Só caminhos internos (evita redirecionar para outro site)
+  const redirectSeguro = redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : null;
   const { campo, enviar, enviando } = useFormulario({ nome: '', email: '', senha: '', confirmar: '', curso: '', telefone: '' }, REGRAS);
 
-  if (usuario) return <Navigate to={inicioDoPapel(usuario.papel)} replace />;
+  // Já logado (inclusive logo após criar a conta): segue para onde a pessoa queria ir
+  if (usuario) return <Navigate to={redirectSeguro || inicioDoPapel(usuario.papel)} replace />;
 
   const cadastrar = enviar(async (v) => {
     const dados = { nome: v.nome.trim(), email: v.email.trim(), senha: v.senha };
@@ -33,8 +36,7 @@ export default function Cadastro() {
     try {
       const u = await registro(dados);
       toastSucesso(`Bem-vindo(a), ${u.nome.split(' ')[0]}! Sua conta foi criada.`);
-      const seguro = redirect && redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.startsWith('/admin');
-      navigate(seguro ? redirect : '/', { replace: true });
+      navigate(redirectSeguro || '/', { replace: true });
     } catch (err) {
       toastErro(err); // ex.: 409 e-mail já cadastrado
       throw err;
@@ -45,7 +47,7 @@ export default function Cadastro() {
     <div className="mx-auto max-w-lg py-4 sm:py-8">
       <div className="mb-6 text-center">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Criar conta</h1>
-        <p className="mt-1 text-sm text-slate-500">Cadastre-se para se inscrever nos eventos acadêmicos</p>
+        <p className="mt-1 text-sm text-slate-500">Cadastre-se para participar e criar eventos acadêmicos</p>
       </div>
       <Card>
         <form onSubmit={(e) => cadastrar(e).catch(() => {})} className="grid gap-4 sm:grid-cols-2" noValidate>

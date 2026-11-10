@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const Usuario = require('../models/Usuario');
 const Participante = require('../models/Participante');
+const Evento = require('../models/Evento');
 const AppError = require('../utils/AppError');
 const { JWT_SECRET, JWT_EXPIRES_IN } = require('../config/auth');
 
@@ -17,6 +18,8 @@ async function perfilPublico(usuario) {
     email: usuario.email,
     papel: usuario.papel,
     participante: usuario.participante || null,
+    // Usado pelo site para mostrar "Meus eventos" a quem já organiza algum
+    eventosOrganizados: await Evento.countDocuments({ organizador: usuario._id }),
   };
 }
 

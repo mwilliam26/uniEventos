@@ -77,7 +77,7 @@ export default function CheckIn() {
     [validar]
   );
 
-  // Link aberto pela câmera do celular: /admin/check-in?codigo=XXXX
+  // Link aberto pela câmera do celular: /painel/check-in?codigo=XXXX
   useEffect(() => {
     const codigo = params.get('codigo');
     if (codigo) {
@@ -168,7 +168,7 @@ export default function CheckIn() {
 
                 {insc.evento && (
                   <div className="mt-4 rounded-xl bg-slate-50 p-4">
-                    <Link to={`/admin/eventos/${insc.evento._id}`} className="font-medium text-slate-900 hover:text-brand-600">
+                    <Link to={`/painel/eventos/${insc.evento._id}`} className="font-medium text-slate-900 hover:text-brand-600">
                       {insc.evento.titulo}
                     </Link>
                     <div className="mt-1.5 space-y-1 text-sm text-slate-500">

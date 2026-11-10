@@ -1,19 +1,19 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import LayoutPublico from './components/layout/LayoutPublico';
 import RotaProtegida from './components/RotaProtegida';
 import { Carregando } from './components/ui/Spinner';
 
 // Cada página vira um arquivo separado no build (carrega sob demanda)
-// Área pública e do participante
+// Site público e área do participante
 const Catalogo = lazy(() => import('./pages/participante/Catalogo'));
 const EventoPublico = lazy(() => import('./pages/participante/EventoPublico'));
 const MinhasInscricoes = lazy(() => import('./pages/participante/MinhasInscricoes'));
 const Perfil = lazy(() => import('./pages/participante/Perfil'));
 const Login = lazy(() => import('./pages/auth/Login'));
 const Cadastro = lazy(() => import('./pages/auth/Cadastro'));
-// Painel administrativo
+// Painel do organizador
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Eventos = lazy(() => import('./pages/Eventos'));
 const EventoDetalhe = lazy(() => import('./pages/EventoDetalhe'));
@@ -31,10 +31,16 @@ const pagina = (Componente) => (
 
 const doParticipante = (Componente) => <RotaProtegida papel="participante">{pagina(Componente)}</RotaProtegida>;
 
+/** Endereços antigos /admin/... (inclusive QR codes já baixados) passam para /painel/... */
+function RedirecionarAdmin() {
+  const { pathname, search } = useLocation();
+  return <Navigate to={pathname.replace(/^\/admin/, '/painel') + search} replace />;
+}
+
 export default function App() {
   return (
     <Routes>
-      {/* Público + área do participante */}
+      {/* Site público + área do participante */}
       <Route element={<LayoutPublico />}>
         <Route index element={pagina(Catalogo)} />
         <Route path="eventos/:id" element={pagina(EventoPublico)} />
@@ -45,11 +51,11 @@ export default function App() {
         <Route path="*" element={pagina(NaoEncontrada)} />
       </Route>
 
-      {/* Painel administrativo (somente admin) */}
+      {/* Painel do organizador: qualquer usuário logado (cada um vê só os próprios eventos) */}
       <Route
-        path="admin"
+        path="painel"
         element={
-          <RotaProtegida papel="admin">
+          <RotaProtegida>
             <Layout />
           </RotaProtegida>
         }
@@ -57,12 +63,14 @@ export default function App() {
         <Route index element={pagina(Dashboard)} />
         <Route path="eventos" element={pagina(Eventos)} />
         <Route path="eventos/:id" element={pagina(EventoDetalhe)} />
-        <Route path="participantes" element={pagina(Participantes)} />
         <Route path="palestrantes" element={pagina(Palestrantes)} />
         <Route path="inscricoes" element={pagina(Inscricoes)} />
         <Route path="check-in" element={pagina(CheckIn)} />
+        <Route path="participantes" element={<RotaProtegida papel="admin">{pagina(Participantes)}</RotaProtegida>} />
         <Route path="*" element={pagina(NaoEncontrada)} />
       </Route>
+
+      <Route path="admin/*" element={<RedirecionarAdmin />} />
     </Routes>
   );
 }

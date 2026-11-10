@@ -13,6 +13,7 @@ import EventoFormModal from '../components/EventoFormModal';
 import InscreverModal from '../components/InscreverModal';
 import { useApi } from '../hooks/useApi';
 import { useConfirm } from '../hooks/useConfirm';
+import { useAuth } from '../hooks/useAuth';
 import { eventosService } from '../services/eventosService';
 import { inscricoesService } from '../services/inscricoesService';
 import { CATEGORIAS, COR_STATUS, STATUS_EVENTO, STATUS_INSCRICAO } from '../utils/constantes';
@@ -32,6 +33,7 @@ export default function EventoDetalhe() {
   const { id } = useParams();
   const navigate = useNavigate();
   const confirmar = useConfirm();
+  const { isAdmin } = useAuth();
   const [filtroStatus, setFiltroStatus] = useState('confirmada');
   const [editando, setEditando] = useState(false);
   const [inscrevendo, setInscrevendo] = useState(false);
@@ -85,14 +87,14 @@ export default function EventoDetalhe() {
     try {
       await eventosService.remover(id);
       toastSucesso('Evento excluído');
-      navigate('/admin/eventos');
+      navigate('/painel/eventos');
     } catch (err) {
       toastErro(err);
     }
   };
 
   const voltar = (
-    <Link to="/admin/eventos" className="mb-2 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
+    <Link to="/painel/eventos" className="mb-2 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
       <ArrowLeft size={16} /> Eventos
     </Link>
   );
@@ -104,7 +106,7 @@ export default function EventoDetalhe() {
         titulo="Evento não encontrado"
         descricao={evento.erro?.message}
         acao={
-          <Link to="/admin/eventos" className="text-sm font-medium text-brand-600">
+          <Link to="/painel/eventos" className="text-sm font-medium text-brand-600">
             Voltar para eventos
           </Link>
         }
@@ -236,10 +238,19 @@ export default function EventoDetalhe() {
                 </div>
               ))}
             </div>
-            <Button className="mt-4 w-full" icone={UserPlus} disabled={!!bloqueio} onClick={() => setInscrevendo(true)} title={bloqueio || undefined}>
-              Inscrever participante
-            </Button>
-            {bloqueio && <p className="mt-2 text-center text-xs text-slate-500">Inscrições indisponíveis: {bloqueio.toLowerCase()}</p>}
+            {/* Inscrição manual de outra pessoa: só o super admin (participantes se inscrevem pelo site) */}
+            {isAdmin && (
+              <Button className="mt-4 w-full" icone={UserPlus} disabled={!!bloqueio} onClick={() => setInscrevendo(true)} title={bloqueio || undefined}>
+                Inscrever participante
+              </Button>
+            )}
+            {bloqueio ? (
+              <p className="mt-3 text-center text-xs text-slate-500">Inscrições indisponíveis: {bloqueio.toLowerCase()}</p>
+            ) : (
+              <Link to={`/eventos/${ev._id}`} className="mt-3 block text-center text-sm font-medium text-brand-600 hover:text-brand-700">
+                Ver página pública do evento
+              </Link>
+            )}
           </Card>
 
           <Card titulo="Palestrantes">

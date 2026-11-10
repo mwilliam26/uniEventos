@@ -156,8 +156,10 @@ const eventos = crud({
   camposSort: ['data', 'titulo', 'local', 'vagas', 'categoria', 'status', 'createdAt', 'updatedAt'],
   notaDelete: 'Retorna **409** se o evento tiver inscrições confirmadas. Inscrições canceladas são removidas junto.',
 });
-eventos.colecao.post.description = 'Valida se todos os palestrantes informados existem (404 caso contrário).';
-eventos.item.put.description = 'Retorna **409** ao tentar reduzir as vagas abaixo do número de inscrições confirmadas.';
+eventos.colecao.post.description = 'Requer login. Quem cria vira o **organizador** do evento. Os palestrantes informados precisam ser do próprio organizador (404 caso contrário).';
+eventos.colecao.get.parameters.unshift({ name: 'meus', in: 'query', description: 'true = só os eventos que o usuário logado organiza (requer token)', schema: { type: 'string', enum: ['true', 'false'] } });
+eventos.item.put.description = 'Só o organizador do evento (ou admin): **403** para os demais. Retorna **409** ao tentar reduzir as vagas abaixo do número de inscrições confirmadas.';
+eventos.item.delete.description = 'Só o organizador do evento (ou admin). ' + eventos.item.delete.description;
 
 const inscricoes = crud({
   tag: 'Inscrições',
@@ -454,6 +456,12 @@ const swaggerSpec = {
               properties: { _id: { type: 'string' }, nome: { type: 'string' }, email: { type: 'string' }, area: { type: 'string' } },
             },
           },
+          organizador: {
+            type: 'object',
+            readOnly: true,
+            description: 'Usuário que criou o evento (definido automaticamente)',
+            properties: { _id: { type: 'string' }, nome: { type: 'string', example: 'Roberto Almeida' } },
+          },
           ...timestamps,
         },
       },
@@ -618,9 +626,11 @@ swaggerSpec.info.description += [
   '',
   '',
   '**Autenticação:** faça `POST /api/auth/login`, copie o `token` e clique em **Authorize** (cadeado) para usá-lo.',
-  '- Rotas de **admin**: palestrantes, participantes, inscrições, relatórios e escrita de eventos.',
-  '- Rotas **públicas**: `GET /api/eventos`, `GET /api/eventos/{id}` e `GET /api/eventos/{id}/vagas`.',
-  '- Rotas do **participante**: `/api/me/*` (agem sempre sobre o participante logado).',
+  '- **Públicas**: `GET /api/eventos`, `GET /api/eventos/{id}` e `GET /api/eventos/{id}/vagas`.',
+  '- **Qualquer usuário logado** cria eventos e vira o **organizador** (dono) deles.',
+  '- **Só o organizador** do evento edita, exclui, vê inscritos, gerencia inscrições e faz check-in. Palestrantes e relatório são de cada organizador.',
+  '- **Área do participante**: `/api/me/*` (age sempre sobre o participante logado).',
+  '- **Super admin** (papel `admin`): acesso total, incluindo `/api/participantes` e `POST /api/inscricoes`.',
 ].join('\n');
 
 swaggerSpec.tags.unshift({ name: 'Autenticação' });
@@ -657,6 +667,15 @@ swaggerSpec.components.schemas.LoginResposta = {
 };
 
 const publico = { security: [] };
+
+// Escopo por organizador
+palestrantes.colecao.get.description = 'Lista somente os palestrantes cadastrados pelo usuário logado (admin vê todos).';
+palestrantes.colecao.post.description = 'O palestrante pertence a quem o cadastrou. O e-mail é único por organizador.';
+palestrantes.item.get.description = 'Palestrante de outro organizador responde **404**.';
+participantes.colecao.get.description = '**Somente super admin.** Participantes se cadastram pelo site (/api/auth/registro).';
+inscricoes.colecao.get.description = 'O organizador vê só as inscrições dos próprios eventos (filtrar por evento de outro: **403**).';
+inscricoes.colecao.post.description = '**Somente super admin** (participantes se inscrevem por POST /api/me/inscricoes).\n\n' + inscricoes.colecao.post.description;
+swaggerSpec.paths['/api/relatorios/resumo'].get.description = 'Números apenas dos eventos do organizador logado (admin: todos).';
 
 Object.assign(swaggerSpec.paths, {
   '/api/auth/login': {

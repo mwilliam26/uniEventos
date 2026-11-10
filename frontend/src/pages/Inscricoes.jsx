@@ -11,6 +11,7 @@ import Pagination from '../components/ui/Pagination';
 import InscreverModal from '../components/InscreverModal';
 import { useApi } from '../hooks/useApi';
 import { useConfirm } from '../hooks/useConfirm';
+import { useAuth } from '../hooks/useAuth';
 import { inscricoesService } from '../services/inscricoesService';
 import { eventosService } from '../services/eventosService';
 import { COR_STATUS, STATUS_INSCRICAO, opcoes } from '../utils/constantes';
@@ -19,6 +20,7 @@ import { toastErro, toastSucesso } from '../utils/notificacoes';
 
 export default function Inscricoes() {
   const confirmar = useConfirm();
+  const { isAdmin } = useAuth();
   const [evento, setEvento] = useState('');
   const [status, setStatus] = useState('');
   const [presenca, setPresenca] = useState('');
@@ -30,10 +32,10 @@ export default function Inscricoes() {
 
   useEffect(() => {
     eventosService
-      .listar({ limit: 100, sort: '-data' })
+      .listar({ limit: 100, sort: '-data', meus: isAdmin ? undefined : true })
       .then((r) => setEventos(r.dados))
       .catch(toastErro);
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => setPage(1), [evento, status, presenca, sort]);
 
@@ -81,7 +83,7 @@ export default function Inscricoes() {
       render: (i) =>
         i.evento ? (
           <div className="min-w-0">
-            <Link to={`/admin/eventos/${i.evento._id}`} className="font-medium text-slate-800 hover:text-brand-600">
+            <Link to={`/painel/eventos/${i.evento._id}`} className="font-medium text-slate-800 hover:text-brand-600">
               {i.evento.titulo}
             </Link>
             <p className="text-xs text-slate-500">{formatarDataHora(i.evento.data)}</p>
@@ -139,11 +141,13 @@ export default function Inscricoes() {
     <>
       <PageHeader
         titulo="Inscrições"
-        descricao="Acompanhe inscrições, cancelamentos e presenças"
+        descricao={isAdmin ? 'Inscrições de todos os eventos' : 'Inscrições nos eventos que você organiza'}
         acoes={
-          <Button icone={Plus} onClick={() => setNovaAberta(true)}>
-            Nova inscrição
-          </Button>
+          isAdmin && (
+            <Button icone={Plus} onClick={() => setNovaAberta(true)}>
+              Nova inscrição
+            </Button>
+          )
         }
       />
 

@@ -2,23 +2,28 @@ const Palestrante = require('../models/Palestrante');
 const Evento = require('../models/Evento');
 const AppError = require('../utils/AppError');
 const { paginar, contem } = require('../utils/paginacao');
+const { filtroPalestrantesDo } = require('../utils/permissoes');
 
-async function buscarOuFalhar(id) {
-  const palestrante = await Palestrante.findById(id);
+/**
+ * Cada organizador mantém a própria lista de palestrantes.
+ * Palestrante de outro organizador responde 404 (não revela que existe).
+ */
+async function buscarOuFalhar(req) {
+  const palestrante = await Palestrante.findOne({ _id: req.params.id, ...filtroPalestrantesDo(req.usuario) });
   if (!palestrante) throw new AppError(404, 'Palestrante não encontrado');
   return palestrante;
 }
 
 /** POST /api/palestrantes */
 exports.criar = async (req, res) => {
-  const palestrante = await Palestrante.create(req.body);
+  const palestrante = await Palestrante.create({ ...req.body, criadoPor: req.usuario._id });
   res.status(201).json(palestrante);
 };
 
-/** GET /api/palestrantes */
+/** GET /api/palestrantes — somente os palestrantes do organizador logado */
 exports.listar = async (req, res) => {
   const { nome, area, ...opcoes } = req.validated.query;
-  const filtro = {};
+  const filtro = { ...filtroPalestrantesDo(req.usuario) };
   if (nome) filtro.nome = contem(nome);
   if (area) filtro.area = contem(area);
 
@@ -27,22 +32,20 @@ exports.listar = async (req, res) => {
 
 /** GET /api/palestrantes/:id */
 exports.buscarPorId = async (req, res) => {
-  res.json(await buscarOuFalhar(req.params.id));
+  res.json(await buscarOuFalhar(req));
 };
 
 /** PUT /api/palestrantes/:id */
 exports.atualizar = async (req, res) => {
-  const palestrante = await Palestrante.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
-    runValidators: true,
-  });
-  if (!palestrante) throw new AppError(404, 'Palestrante não encontrado');
+  const palestrante = await buscarOuFalhar(req);
+  palestrante.set(req.body);
+  await palestrante.save();
   res.json(palestrante);
 };
 
 /** DELETE /api/palestrantes/:id — Regra 10: bloqueia se vinculado a eventos */
 exports.remover = async (req, res) => {
-  const palestrante = await buscarOuFalhar(req.params.id);
+  const palestrante = await buscarOuFalhar(req);
 
   const eventos = await Evento.find({ palestrantes: palestrante._id }).select('titulo status').lean();
   if (eventos.length > 0) {

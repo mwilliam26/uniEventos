@@ -5,19 +5,21 @@ import Logo from './Logo';
 import { useAuth } from '../../hooks/useAuth';
 import { iniciais } from '../../utils/formatacao';
 
+/** Itens do painel. "somenteAdmin" aparece só para o super admin. */
 const LINKS = [
-  { to: '/admin', label: 'Dashboard', icone: LayoutDashboard, end: true },
-  { to: '/admin/eventos', label: 'Eventos', icone: CalendarDays },
-  { to: '/admin/inscricoes', label: 'Inscrições', icone: ClipboardList },
-  { to: '/admin/check-in', label: 'Check-in (QR code)', icone: ScanQrCode },
-  { to: '/admin/participantes', label: 'Participantes', icone: Users },
-  { to: '/admin/palestrantes', label: 'Palestrantes', icone: Mic },
+  { to: '/painel', label: 'Visão geral', icone: LayoutDashboard, end: true },
+  { to: '/painel/eventos', label: 'Meus eventos', icone: CalendarDays },
+  { to: '/painel/inscricoes', label: 'Inscrições', icone: ClipboardList },
+  { to: '/painel/check-in', label: 'Check-in (QR code)', icone: ScanQrCode },
+  { to: '/painel/palestrantes', label: 'Palestrantes', icone: Mic },
+  { to: '/painel/participantes', label: 'Participantes', icone: Users, somenteAdmin: true },
 ];
 
 function Navegacao({ aoNavegar }) {
+  const { isAdmin } = useAuth();
   return (
     <nav className="flex flex-col gap-1">
-      {LINKS.map(({ to, label, icone: Icone, end }) => (
+      {LINKS.filter((l) => !l.somenteAdmin || isAdmin).map(({ to, label, icone: Icone, end }) => (
         <NavLink
           key={to}
           to={to}
@@ -39,7 +41,7 @@ function Navegacao({ aoNavegar }) {
         className="mt-2 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900"
       >
         <ExternalLink size={18} />
-        Ver site público
+        Voltar ao site
       </Link>
     </nav>
   );
@@ -47,7 +49,7 @@ function Navegacao({ aoNavegar }) {
 
 /** Usuário logado + botão de sair (rodapé da sidebar) */
 function UsuarioAtual() {
-  const { usuario, logout } = useAuth();
+  const { usuario, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   return (
     <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-2.5">
@@ -56,12 +58,12 @@ function UsuarioAtual() {
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-slate-800">{usuario?.nome}</p>
-        <p className="truncate text-xs text-slate-500">Administrador</p>
+        <p className="truncate text-xs text-slate-500">{isAdmin ? 'Administrador' : 'Organizador'}</p>
       </div>
       <button
         onClick={() => {
           logout();
-          navigate('/login');
+          navigate('/');
         }}
         className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
         title="Sair"
@@ -73,10 +75,12 @@ function UsuarioAtual() {
   );
 }
 
-/** Painel administrativo: sidebar fixa no desktop e menu deslizante no celular */
+/** Painel do organizador: sidebar fixa no desktop e menu deslizante no celular */
 export default function Layout() {
   const [menuAberto, setMenuAberto] = useState(false);
   const { pathname } = useLocation();
+  const { isAdmin } = useAuth();
+  const subtitulo = isAdmin ? 'Painel administrativo' : 'Painel do organizador';
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -86,9 +90,9 @@ export default function Layout() {
     <div className="min-h-screen">
       {/* Sidebar desktop */}
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white px-4 py-5 lg:flex">
-        <div className="mb-8 px-2">
-          <Logo subtitulo="Painel administrativo" />
-        </div>
+        <Link to="/" className="mb-8 px-2">
+          <Logo subtitulo={subtitulo} />
+        </Link>
         <Navegacao />
         <div className="mt-auto">
           <UsuarioAtual />
@@ -97,7 +101,7 @@ export default function Layout() {
 
       {/* Topbar celular */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
-        <Logo subtitulo="Painel administrativo" />
+        <Logo subtitulo={subtitulo} />
         <button onClick={() => setMenuAberto(true)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100" aria-label="Abrir menu">
           <Menu size={22} />
         </button>
@@ -109,7 +113,7 @@ export default function Layout() {
           <div className="absolute inset-0 bg-slate-900/40" onClick={() => setMenuAberto(false)} />
           <div className="absolute inset-y-0 left-0 flex w-72 flex-col bg-white px-4 py-5 shadow-xl">
             <div className="mb-8 flex items-center justify-between px-2">
-              <Logo subtitulo="Painel administrativo" />
+              <Logo subtitulo={subtitulo} />
               <button onClick={() => setMenuAberto(false)} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Fechar menu">
                 <X size={20} />
               </button>

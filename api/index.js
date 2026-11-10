@@ -12,7 +12,7 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const app = require('../src/app');
 const { conectarBanco } = require('../src/config/database');
-const Inscricao = require('../src/models/Inscricao');
+const { executarMigracoes } = require('../src/utils/migracoes');
 
 let preparando = null;
 
@@ -20,7 +20,7 @@ async function prepararBanco() {
   if (mongoose.connection.readyState === 1) return;
   if (!preparando) {
     preparando = conectarBanco()
-      .then(() => Inscricao.garantirCodigos()) // migração dos códigos de QR code
+      .then(() => executarMigracoes())
       .catch((err) => {
         preparando = null; // permite nova tentativa na próxima requisição
         throw err;

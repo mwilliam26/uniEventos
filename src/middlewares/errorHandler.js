@@ -30,7 +30,8 @@ module.exports = (err, req, res, next) => {
   } else if (err && err.code === 11000) {
     // Violação de índice único
     status = 409;
-    const campos = Object.keys(err.keyValue || err.keyPattern || {});
+    // criadoPor faz parte do índice de palestrantes, mas não é um campo que o usuário digita
+    const campos = Object.keys(err.keyValue || err.keyPattern || {}).filter((c) => c !== 'criadoPor');
     mensagem =
       campos.includes('participante') && campos.includes('evento')
         ? 'Este participante já está inscrito neste evento'

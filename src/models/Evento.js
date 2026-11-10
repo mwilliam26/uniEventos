@@ -17,6 +17,8 @@ const eventoSchema = new mongoose.Schema(
     categoria: { type: String, enum: CATEGORIAS, default: 'outro' },
     status: { type: String, enum: STATUS_EVENTO, default: 'aberto' },
     palestrantes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Palestrante' }],
+    // Dono do evento: só ele (ou o super admin) edita, exclui, vê inscritos e faz check-in
+    organizador: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: [true, 'O organizador é obrigatório'] },
   },
   { timestamps: true, versionKey: false }
 );
@@ -24,6 +26,7 @@ const eventoSchema = new mongoose.Schema(
 // Índices para os filtros mais comuns
 eventoSchema.index({ data: 1 });
 eventoSchema.index({ categoria: 1, status: 1 });
+eventoSchema.index({ organizador: 1 });
 
 module.exports = mongoose.model('Evento', eventoSchema, 'eventos');
 module.exports.CATEGORIAS = CATEGORIAS;

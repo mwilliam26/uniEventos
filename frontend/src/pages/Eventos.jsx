@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarDays, FilterX, MapPin, Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import Card from '../components/ui/Card';
@@ -14,6 +14,7 @@ import EventoFormModal from '../components/EventoFormModal';
 import { useApi } from '../hooks/useApi';
 import { useDebounce } from '../hooks/useDebounce';
 import { useConfirm } from '../hooks/useConfirm';
+import { useAuth } from '../hooks/useAuth';
 import { eventosService } from '../services/eventosService';
 import { CATEGORIAS, COR_STATUS, STATUS_EVENTO, opcoes } from '../utils/constantes';
 import { formatarDataHora } from '../utils/formatacao';
@@ -37,7 +38,7 @@ function EventoCard({ evento, aoEditar, aoExcluir }) {
         <Badge cor={COR_STATUS[evento.status]}>{STATUS_EVENTO[evento.status]}</Badge>
       </div>
 
-      <Link to={`/admin/eventos/${evento._id}`} className="group">
+      <Link to={`/painel/eventos/${evento._id}`} className="group">
         <h3 className="line-clamp-2 text-base font-semibold text-slate-900 group-hover:text-brand-600">{evento.titulo}</h3>
       </Link>
 
@@ -66,7 +67,7 @@ function EventoCard({ evento, aoEditar, aoExcluir }) {
 
       <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-4">
         <Link
-          to={`/admin/eventos/${evento._id}`}
+          to={`/painel/eventos/${evento._id}`}
           className="mr-auto text-sm font-medium text-brand-600 hover:text-brand-700"
         >
           Ver detalhes →
@@ -88,10 +89,17 @@ function EventoCard({ evento, aoEditar, aoExcluir }) {
 
 export default function Eventos() {
   const confirmar = useConfirm();
+  const { isAdmin, recarregarUsuario } = useAuth();
+  const [params, setParams] = useSearchParams();
   const [filtros, setFiltros] = useState(FILTROS_INICIAIS);
   const [sort, setSort] = useState('data');
   const [page, setPage] = useState(1);
-  const [editando, setEditando] = useState(null);
+  // ?novo=1 (botão "Criar evento" do site) já abre o formulário
+  const [editando, setEditando] = useState(() => (params.get('novo') ? {} : null));
+
+  useEffect(() => {
+    if (params.get('novo')) setParams({}, { replace: true });
+  }, [params, setParams]);
 
   // Campos de texto aguardam o usuário parar de digitar
   const busca = useDebounce(filtros.busca);
@@ -106,8 +114,9 @@ export default function Eventos() {
     () =>
       periodoInvalido
         ? Promise.resolve(null)
-        : eventosService.listar({ page, limit: 9, sort, busca, local, categoria, status, dataInicio, dataFim }),
-    [page, sort, busca, local, categoria, status, dataInicio, dataFim]
+        : // Organizador vê só os próprios eventos; o super admin vê todos
+          eventosService.listar({ page, limit: 9, sort, busca, local, categoria, status, dataInicio, dataFim, meus: isAdmin ? undefined : true }),
+    [page, sort, busca, local, categoria, status, dataInicio, dataFim, isAdmin]
   );
 
   const alterar = (campo) => (e) => setFiltros((f) => ({ ...f, [campo]: e.target.value }));
@@ -133,8 +142,8 @@ export default function Eventos() {
   return (
     <>
       <PageHeader
-        titulo="Eventos"
-        descricao="Palestras, minicursos, workshops e semanas de tecnologia"
+        titulo={isAdmin ? 'Todos os eventos' : 'Meus eventos'}
+        descricao={isAdmin ? 'Eventos de todos os organizadores' : 'Eventos que você organiza'}
         acoes={
           <Button icone={Plus} onClick={() => setEditando({})}>
             Novo evento
@@ -181,8 +190,8 @@ export default function Eventos() {
         <Card>
           <EmptyState
             icone={CalendarDays}
-            titulo={temFiltro ? 'Nenhum evento encontrado' : 'Nenhum evento cadastrado'}
-            descricao={temFiltro ? 'Tente ajustar ou limpar os filtros.' : 'Crie o primeiro evento para começar.'}
+            titulo={temFiltro ? 'Nenhum evento encontrado' : 'Você ainda não criou eventos'}
+            descricao={temFiltro ? 'Tente ajustar ou limpar os filtros.' : 'Crie seu primeiro evento: ele aparece no site e as pessoas já podem se inscrever.'}
             acao={
               temFiltro ? (
                 <Button variante="secundario" icone={FilterX} onClick={() => setFiltros(FILTROS_INICIAIS)}>
@@ -216,6 +225,7 @@ export default function Eventos() {
         aoSalvar={() => {
           setEditando(null);
           recarregar();
+          recarregarUsuario(); // atualiza "Meus eventos" no menu do site
         }}
       />
     </>

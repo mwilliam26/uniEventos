@@ -127,6 +127,7 @@ export default function Catalogo() {
                 <Link to={`/eventos/${evento._id}`} className="group">
                   <h2 className="line-clamp-2 text-lg font-semibold text-slate-900 group-hover:text-brand-600">{evento.titulo}</h2>
                 </Link>
+                {evento.organizador?.nome && <p className="mt-1 text-xs text-slate-400">por {evento.organizador.nome}</p>}
                 {evento.descricao && <p className="mt-1.5 line-clamp-2 text-sm text-slate-500">{evento.descricao}</p>}
                 <dl className="mt-4 space-y-1.5 text-sm text-slate-600">
                   <div className="flex items-center gap-2">

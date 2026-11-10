@@ -106,7 +106,7 @@ MONGO_URI=mongodb+srv://usuario:senha@cluster0.xxxxx.mongodb.net/unieventos?retr
 npm run seed
 ```
 
-Cria 4 palestrantes, 8 participantes, 6 eventos e 15 inscrições. **Apaga os dados existentes antes.** Cenários incluídos:
+Cria 4 palestrantes, 9 participantes, 6 eventos e 15 inscrições. **Apaga os dados existentes antes.** Cenários incluídos:
 
 | Evento | Situação |
 | --- | --- |
@@ -115,14 +115,16 @@ Cria 4 palestrantes, 8 participantes, 6 eventos e 15 inscrições. **Apaga os da
 | Workshop de Segurança Web | Aberto |
 | Semana de Tecnologia 2026 | **Encerrado**, com presenças registradas |
 | Análise de Dados com Python | **Cancelado** |
-| Hackathon Universitário | Aberto, sem inscrições |
+| Hackathon Universitário | Aberto, sem inscrições — **organizado pelo Pedro** (um aluno) |
 
 Também cria as **contas de acesso** de desenvolvimento:
 
 | Papel | E-mail | Senha |
 | --- | --- | --- |
-| Administrador | valor de `ADMIN_EMAIL` (padrão `admin@unieventos.com`) | valor de `ADMIN_SENHA` (padrão `admin123`) |
-| Participante | `maria.silva@aluno.uni.edu.br`, `pedro.santos@aluno.uni.edu.br`, `juliana.costa@aluno.uni.edu.br` | valor de `SEED_SENHA_PARTICIPANTE` (padrão `123456`) |
+| Super admin | valor de `ADMIN_EMAIL` (padrão `admin@unieventos.com`) | valor de `ADMIN_SENHA` (padrão `admin123`) |
+| Organizador (5 eventos e 4 palestrantes) | `roberto.almeida@uni.edu.br` | valor de `SEED_SENHA_PARTICIPANTE` (padrão `123456`) |
+| Participante + organizador do Hackathon | `pedro.santos@aluno.uni.edu.br` | idem |
+| Participantes | `maria.silva@aluno.uni.edu.br`, `juliana.costa@aluno.uni.edu.br` | idem |
 
 Ao final o script imprime as contas e os IDs úteis para testes.
 
@@ -179,23 +181,32 @@ VITE_API_URL=http://localhost:3000/api
 | --- | --- | --- |
 | `/` | Todos | Catálogo de eventos (próximos ou todos), com busca e categoria |
 | `/eventos/:id` | Todos | Detalhes do evento, palestrantes e vagas; botão **Inscrever-se** |
-| `/login` e `/cadastro` | Visitantes | Entrar (admin ou participante) e criar conta de participante |
+| `/login` e `/cadastro` | Visitantes | Entrar e criar conta (uma conta serve para participar **e** organizar) |
 | `/minhas-inscricoes` | Participante | Inscrições do participante, **QR code** de cada inscrição, presença e cancelamento |
 | `/perfil` | Participante | Editar nome, curso e telefone |
-| `/admin/*` | Administrador | Painel administrativo (telas abaixo) |
-| `/admin/check-in` | Administrador | **Check-in por QR code** (câmera ou código digitado) |
+| `/painel/*` | Qualquer usuário logado | **Painel do organizador**: só os eventos que a pessoa organiza (telas abaixo) |
+| `/painel/check-in` | Organizador | **Check-in por QR code** dos próprios eventos |
 
-Visitante que clica em **Inscrever-se** é levado ao login e volta para onde estava. Participante que tenta abrir `/admin` volta para o início; sessão expirada desloga automaticamente.
+### Organizadores: qualquer pessoa pode criar eventos
 
-### Telas do painel administrativo
+1. Qualquer usuário clica em **Criar evento** (no topo do site). Visitantes passam pelo login/cadastro e voltam direto para o formulário.
+2. Quem cria vira o **organizador** do evento, e aparece **"Meus eventos"** no menu, que leva ao painel.
+3. No painel, cada organizador **só vê e gerencia os próprios eventos**: inscritos, presenças, check-in, palestrantes e relatório. A API garante isso (403 para eventos de outra pessoa).
+4. No site, nos eventos que a pessoa organiza, o botão vira **"Gerenciar evento"**.
+5. O **super admin** (`ADMIN_EMAIL`) é só para manutenção: vê todos os eventos e o cadastro geral de participantes.
+
+Visitante que clica em **Inscrever-se** é levado ao login e volta para onde estava. Links antigos `/admin/...` (inclusive QR codes já baixados) redirecionam para `/painel/...`.
+
+### Telas do painel do organizador
 
 | Tela | O que faz |
 | --- | --- |
 | **Dashboard** | Totais de eventos, participantes, inscrições e taxa de presença; gráfico de eventos por categoria; eventos mais concorridos e presença por evento |
 | **Eventos** | Cards com filtros (busca, categoria, status, local, período), ordenação, paginação, barra de vagas e criar/editar/excluir |
-| **Detalhe do evento** | Dados completos, palestrantes, vagas, lista de inscritos, inscrever participante, cancelar inscrição e marcar presença |
-| **Inscrições** | Lista com filtros por evento, situação e presença; nova inscrição, cancelar e registrar presença |
-| **Participantes / Palestrantes** | CRUD completo com busca, filtro, ordenação, paginação e formulário em modal |
+| **Detalhe do evento** | Dados completos, palestrantes, vagas, lista de inscritos, cancelar inscrição e marcar presença |
+| **Inscrições** | Inscrições dos próprios eventos com filtros por evento, situação e presença; cancelar e registrar presença |
+| **Palestrantes** | CRUD dos palestrantes do organizador (cada um tem a sua lista) |
+| **Participantes** | Cadastro geral — **só o super admin** |
 
 Erros da API (vagas esgotadas, inscrição duplicada, exclusão bloqueada, e-mail repetido) aparecem em **toasts**. Exclusões e cancelamentos pedem confirmação, e os formulários são validados antes do envio.
 
@@ -203,10 +214,10 @@ Erros da API (vagas esgotadas, inscrição duplicada, exclusão bloqueada, e-mai
 
 1. Cada inscrição recebe um **código único** de 12 caracteres (ex.: `K7Q2-M9XD-4TPA`), gerado pela API.
 2. O participante abre **Minhas inscrições → QR code** (ou "Ver meu QR code" na página do evento), mostra na tela ou **baixa a imagem**.
-3. Na entrada, a equipe abre **Painel → Check-in**, liga a câmera e aponta para o QR code — ou digita o código. A tela mostra participante, evento e situação; um clique em **Confirmar presença** registra a presença com data e hora. Há a opção **Confirmar automaticamente** para filas.
+3. Na entrada, o organizador abre **Painel → Check-in**, liga a câmera e aponta para o QR code — ou digita o código. A tela mostra participante, evento e situação; um clique em **Confirmar presença** registra a presença com data e hora. Há a opção **Confirmar automaticamente** para filas.
 4. Lido de novo, o QR code avisa **"Já validada"** com o horário do check-in. Inscrições canceladas e eventos cancelados não são validados.
 
-O QR code contém o link `/admin/check-in?codigo=XXXX`: se a equipe ler com a câmera do próprio celular, o link abre direto a tela de check-in (pedindo login de admin, se necessário).
+O QR code contém o link `/painel/check-in?codigo=XXXX`: se o organizador ler com a câmera do próprio celular, o link abre direto a tela de check-in (pedindo login, se necessário). Só o organizador do evento consegue validar o QR code.
 
 > 📷 A câmera do navegador só funciona em **https** ou em **localhost**. Com o site publicado (https) funciona em qualquer celular; em rede local sem https, use a opção de digitar o código.
 
@@ -237,7 +248,7 @@ O projeto já está pronto para a Vercel em **um único projeto**: o front vira 
 | `NODE_ENV` | `production` |
 
 4. Clique em **Deploy**. Ao final, o site fica em `https://<seu-projeto>.vercel.app`:
-   - Site: `/` · Painel: `/admin` · Check-in: `/admin/check-in`
+   - Site: `/` · Painel do organizador: `/painel` · Check-in: `/painel/check-in`
    - API: `/api/...` · Swagger: `/api/docs`
 5. A cada `git push` na `main`, a Vercel publica a nova versão sozinha.
 
@@ -277,8 +288,8 @@ As telas usam a cor `brand` (ex.: `bg-brand-600`), então trocar a paleta no `in
 
 | Coleção | Campos |
 | --- | --- |
-| **palestrantes** | `nome`*, `email`* (único), `bio`, `area` |
-| **eventos** | `titulo`*, `descricao`, `data`*, `local`, `vagas`* (mín. 1), `categoria` (palestra, minicurso, workshop, semana_tecnologia, outro), `status` (aberto, encerrado, cancelado — padrão aberto), `palestrantes` (refs) |
+| **palestrantes** | `nome`*, `email`* (único por organizador), `bio`, `area`, `criadoPor` (ref usuário, automático) |
+| **eventos** | `organizador` (ref usuário, automático), `titulo`*, `descricao`, `data`*, `local`, `vagas`* (mín. 1), `categoria` (palestra, minicurso, workshop, semana_tecnologia, outro), `status` (aberto, encerrado, cancelado — padrão aberto), `palestrantes` (refs) |
 | **participantes** | `nome`*, `email`* (único), `curso`, `telefone` |
 | **inscricoes** | `participante`* (ref), `evento`* (ref), `status` (confirmada, cancelada — padrão confirmada), `presenca` (padrão false), `dataPresenca`, `dataInscricao` (padrão agora), `codigo` (único, usado no QR code) |
 | **usuarios** | `nome`*, `email`* (único), `senha`* (hash bcrypt), `papel` (admin, participante), `participante` (ref) |
@@ -292,10 +303,12 @@ Login com **JWT**: `POST /api/auth/login` devolve um `token`, que deve ir no cab
 | Acesso | Rotas |
 | --- | --- |
 | **Público** | `POST /api/auth/login`, `POST /api/auth/registro`, `GET /api/eventos`, `GET /api/eventos/:id`, `GET /api/eventos/:id/vagas` |
+| **Qualquer usuário logado** | `POST /api/eventos` (vira organizador), `/api/palestrantes` (só os próprios), `/api/relatorios/resumo` (só os próprios eventos), `GET /api/eventos?meus=true` |
+| **Organizador do evento** | `PUT`/`DELETE /api/eventos/:id`, `/api/eventos/:id/inscritos`, `/api/inscricoes` (dos próprios eventos), cancelar, presença e check-in por QR code |
 | **Participante** | `/api/me/*` (sempre sobre o próprio participante) e `GET /api/auth/me` |
-| **Administrador** | Todas as demais: CRUD de palestrantes, participantes e inscrições, escrita de eventos, `/eventos/:id/inscritos` e relatórios |
+| **Super admin** | Tudo, incluindo `/api/participantes` e `POST /api/inscricoes` (inscrever outra pessoa manualmente) |
 
-Respostas: **401** sem token, token inválido ou expirado; **403** papel sem permissão; **429** após 20 tentativas de login/cadastro falhas em 15 minutos.
+Respostas: **401** sem token, token inválido ou expirado; **403** sem permissão (ex.: mexer no evento de outro organizador); **429** após 20 tentativas de login/cadastro falhas em 15 minutos.
 
 ### Autenticação — `/api/auth`
 
@@ -315,7 +328,7 @@ Respostas: **401** sem token, token inválido ou expirado; **403** papel sem per
 | GET | `/api/me/perfil` | Meus dados |
 | PUT | `/api/me/perfil` | Atualizar nome, curso e telefone |
 
-## 🛣️ Rotas do painel (admin)
+## 🛣️ Rotas do painel
 
 ### Palestrantes — `/api/palestrantes`
 

@@ -69,6 +69,7 @@ export default function EventoPublico() {
               <Badge cor={COR_STATUS[evento.status]}>{STATUS_EVENTO[evento.status]}</Badge>
             </div>
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">{evento.titulo}</h1>
+            {evento.organizador?.nome && <p className="mt-1 text-sm text-slate-500">Organizado por {evento.organizador.nome}</p>}
             {evento.descricao ? (
               <p className="mt-4 leading-relaxed whitespace-pre-line text-slate-600">{evento.descricao}</p>
             ) : (

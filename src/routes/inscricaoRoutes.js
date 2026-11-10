@@ -3,11 +3,13 @@ const controller = require('../controllers/inscricaoController');
 const validate = require('../middlewares/validate');
 const validateObjectId = require('../middlewares/validateObjectId');
 const validateCodigo = require('../middlewares/validateCodigo');
+const { autorizar } = require('../middlewares/auth');
 const v = require('../validations/inscricaoValidation');
 
 const router = Router();
 
-router.post('/', validate(v.criarInscricao), controller.criar);
+// Inscrever outra pessoa manualmente: só o admin (participantes se inscrevem pela área deles)
+router.post('/', autorizar('admin'), validate(v.criarInscricao), controller.criar);
 router.get('/', validate(v.listarInscricoes), controller.listar);
 // Check-in por QR code
 router.get('/codigo/:codigo', validateCodigo, controller.consultarCodigo);

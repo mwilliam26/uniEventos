@@ -9,11 +9,9 @@ import { useFormulario } from '../../hooks/useFormulario';
 import { email, obrigatorio } from '../../utils/validacao';
 import { toastErro } from '../../utils/notificacoes';
 
-/** Só aceita redirecionar para caminhos internos permitidos ao papel */
+/** Só aceita redirecionar para caminhos internos (evita redirecionamento para outro site) */
 function destino(redirect, papel) {
   if (!redirect || !redirect.startsWith('/') || redirect.startsWith('//')) return inicioDoPapel(papel);
-  const ehAdmin = redirect.startsWith('/admin');
-  if (ehAdmin && papel !== 'admin') return inicioDoPapel(papel);
   return redirect;
 }
 
@@ -45,7 +43,7 @@ export default function Login() {
     <div className="mx-auto max-w-md py-4 sm:py-10">
       <div className="mb-6 text-center">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Entrar</h1>
-        <p className="mt-1 text-sm text-slate-500">Acesse para se inscrever em eventos ou gerenciar o sistema</p>
+        <p className="mt-1 text-sm text-slate-500">Entre para se inscrever em eventos ou organizar os seus</p>
       </div>
       <Card>
         <form onSubmit={(e) => entrar(e).catch(() => {})} className="space-y-4" noValidate>
@@ -64,7 +62,7 @@ export default function Login() {
       <p className="mt-6 text-center text-sm text-slate-600">
         Ainda não tem conta?{' '}
         <Link to={`/cadastro${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ''}`} className="font-medium text-brand-600 hover:text-brand-700">
-          Cadastre-se como participante
+          Crie sua conta
         </Link>
       </p>
     </div>

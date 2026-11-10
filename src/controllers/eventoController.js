@@ -4,8 +4,12 @@ const Inscricao = require('../models/Inscricao');
 const AppError = require('../utils/AppError');
 const { paginar, contem } = require('../utils/paginacao');
 const { contarConfirmadas, resumoVagas } = require('../utils/regrasInscricao');
+const { ehAdmin, garantirDono } = require('../utils/permissoes');
 
-const POPULATE_PALESTRANTES = { path: 'palestrantes', select: 'nome email area' };
+const POPULATE_PALESTRANTES = [
+  { path: 'palestrantes', select: 'nome email area' },
+  { path: 'organizador', select: 'nome' }, // só o nome do organizador é público
+];
 
 async function buscarOuFalhar(id) {
   const evento = await Evento.findById(id);
@@ -13,11 +17,16 @@ async function buscarOuFalhar(id) {
   return evento;
 }
 
-/** Remove IDs repetidos e garante que todos os palestrantes existem. */
-async function validarPalestrantes(ids) {
+/**
+ * Remove IDs repetidos e garante que todos os palestrantes existem
+ * e pertencem ao organizador do evento.
+ */
+async function validarPalestrantes(ids, organizadorId) {
   if (!ids) return undefined;
   const unicos = [...new Set(ids)];
-  const encontrados = await Palestrante.find({ _id: { $in: unicos } }).select('_id').lean();
+  const filtro = { _id: { $in: unicos } };
+  if (organizadorId) filtro.criadoPor = organizadorId; // null = super admin (qualquer palestrante)
+  const encontrados = await Palestrante.find(filtro).select('_id').lean();
   if (encontrados.length !== unicos.length) {
     const existentes = new Set(encontrados.map((p) => String(p._id)));
     const faltando = unicos.filter((id) => !existentes.has(id));
@@ -40,21 +49,26 @@ function fimDoDia(valorOriginal, data) {
   return data;
 }
 
-/** POST /api/eventos */
+/** POST /api/eventos — qualquer usuário logado cria eventos e vira o organizador */
 exports.criar = async (req, res) => {
-  const dados = { ...req.body };
-  if (dados.palestrantes) dados.palestrantes = await validarPalestrantes(dados.palestrantes);
+  const dados = { ...req.body, organizador: req.usuario._id };
+  if (dados.palestrantes) dados.palestrantes = await validarPalestrantes(dados.palestrantes, ehAdmin(req.usuario) ? null : req.usuario._id);
 
   const evento = await Evento.create(dados);
   await evento.populate(POPULATE_PALESTRANTES);
-  res.status(201).json(evento);
+  res.status(201).json(comVagas(evento, 0));
 };
 
 /** GET /api/eventos — Regras 8 e 9: filtros, busca, paginação e ordenação */
 exports.listar = async (req, res) => {
-  const { categoria, status, local, busca, dataInicio, dataFim, ...opcoes } = req.validated.query;
+  const { categoria, status, local, busca, dataInicio, dataFim, meus, ...opcoes } = req.validated.query;
 
   const filtro = {};
+  // meus=true: só os eventos que o usuário logado organiza (painel do organizador)
+  if (meus) {
+    if (!req.usuario) throw new AppError(401, 'Autenticação necessária. Faça login para continuar.');
+    filtro.organizador = req.usuario._id;
+  }
   if (categoria) filtro.categoria = categoria;
   if (status) filtro.status = status;
   if (local) filtro.local = contem(local);
@@ -103,9 +117,10 @@ function comVagas(evento, ocupadas) {
 /** PUT /api/eventos/:id */
 exports.atualizar = async (req, res) => {
   const evento = await buscarOuFalhar(req.params.id);
+  garantirDono(req.usuario, evento, 'Apenas o organizador deste evento pode editá-lo');
   const dados = { ...req.body };
 
-  if (dados.palestrantes) dados.palestrantes = await validarPalestrantes(dados.palestrantes);
+  if (dados.palestrantes) dados.palestrantes = await validarPalestrantes(dados.palestrantes, ehAdmin(req.usuario) ? null : evento.organizador);
 
   // Não permite reduzir as vagas abaixo das inscrições já confirmadas
   if (dados.vagas !== undefined) {
@@ -121,7 +136,7 @@ exports.atualizar = async (req, res) => {
   evento.set(dados);
   await evento.save();
   await evento.populate(POPULATE_PALESTRANTES);
-  res.json(evento);
+  res.json(comVagas(evento, await contarConfirmadas(evento._id)));
 };
 
 /**
@@ -131,6 +146,7 @@ exports.atualizar = async (req, res) => {
  */
 exports.remover = async (req, res) => {
   const evento = await buscarOuFalhar(req.params.id);
+  garantirDono(req.usuario, evento, 'Apenas o organizador deste evento pode excluí-lo');
 
   const ativas = await contarConfirmadas(evento._id);
   if (ativas > 0) {
@@ -148,6 +164,7 @@ exports.remover = async (req, res) => {
 /** GET /api/eventos/:id/inscritos — Regra 4 */
 exports.listarInscritos = async (req, res) => {
   const evento = await buscarOuFalhar(req.params.id);
+  garantirDono(req.usuario, evento, 'Apenas o organizador deste evento pode ver os inscritos');
   const { status } = req.validated.query;
 
   const filtro = { evento: evento._id };
@@ -165,6 +182,7 @@ exports.listarInscritos = async (req, res) => {
       inscricaoId: i._id,
       status: i.status,
       presenca: i.presenca,
+      dataPresenca: i.dataPresenca,
       dataInscricao: i.dataInscricao,
       participante: i.participante,
     })),

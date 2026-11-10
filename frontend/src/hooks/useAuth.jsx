@@ -47,6 +47,9 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, senha) => entrar(await authService.login(email, senha)), [entrar]);
   const registro = useCallback(async (dados) => entrar(await authService.registro(dados)), [entrar]);
 
+  /** Atualiza os dados do usuário (ex.: depois de criar o primeiro evento) */
+  const recarregarUsuario = useCallback(() => authService.me().then(setUsuario).catch(() => {}), []);
+
   const valor = useMemo(
     () => ({
       usuario,
@@ -55,10 +58,13 @@ export function AuthProvider({ children }) {
       registro,
       logout,
       atualizarUsuario: setUsuario,
+      recarregarUsuario,
       isAdmin: usuario?.papel === 'admin',
       isParticipante: usuario?.papel === 'participante',
+      // Já organiza algum evento? (mostra "Meus eventos" no menu)
+      isOrganizador: usuario?.papel === 'admin' || usuario?.eventosOrganizados > 0,
     }),
-    [usuario, carregando, login, registro, logout]
+    [usuario, carregando, login, registro, logout, recarregarUsuario]
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
@@ -70,5 +76,5 @@ export function useAuth() {
   return ctx;
 }
 
-/** Página inicial de cada papel */
-export const inicioDoPapel = (papel) => (papel === 'admin' ? '/admin' : '/');
+/** Página inicial de cada papel (super admin vai direto ao painel) */
+export const inicioDoPapel = (papel) => (papel === 'admin' ? '/painel' : '/');

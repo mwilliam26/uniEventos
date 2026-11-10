@@ -14,18 +14,21 @@ export function motivoIndisponivel(evento) {
 
 /**
  * Ação principal de um evento na área pública:
- * inscrever-se, "inscrito", indisponível ou (admin) gerenciar no painel.
+ * inscrever-se, "inscrito", indisponível ou (organizador do evento) gerenciar.
  */
 export default function BotaoInscricao({ evento, inscricao, processando, aoInscrever, className = '' }) {
-  const { isAdmin } = useAuth();
+  const { usuario, isAdmin } = useAuth();
+  const organizadorId = evento.organizador?._id ?? evento.organizador;
+  const ehMeuEvento = usuario && (isAdmin || String(organizadorId) === String(usuario._id));
 
-  if (isAdmin) {
+  // O organizador do evento (e o admin) gerenciam o evento em vez de se inscrever
+  if (ehMeuEvento) {
     return (
       <Link
-        to={`/admin/eventos/${evento._id}`}
+        to={`/painel/eventos/${evento._id}`}
         className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 ${className}`}
       >
-        <Settings size={16} /> Gerenciar no painel
+        <Settings size={16} /> Gerenciar evento
       </Link>
     );
   }

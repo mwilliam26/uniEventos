@@ -1,4 +1,4 @@
-const { z, objectId, data, textoOpcional, paginacao, naoVazio } = require('./common');
+const { z, objectId, data, booleanoQuery, textoOpcional, paginacao, naoVazio } = require('./common');
 const { CATEGORIAS, STATUS_EVENTO } = require('../models/Evento');
 
 const base = z
@@ -28,6 +28,7 @@ const listarEventos = {
       busca: z.string().trim().optional(),
       dataInicio: data.optional(),
       dataFim: data.optional(),
+      meus: booleanoQuery.optional(),
     })
     .refine((q) => !q.dataInicio || !q.dataFim || q.dataInicio <= q.dataFim, {
       message: 'dataInicio deve ser menor ou igual a dataFim',

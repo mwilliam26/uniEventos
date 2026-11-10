@@ -44,6 +44,22 @@ export default function Dashboard() {
     );
 
   const { totais, eventosPorCategoria, eventosMaisConcorridos, taxaPresencaPorEvento } = dados;
+
+  // Primeiro acesso: ainda não organiza nenhum evento
+  if (totais.eventos === 0) {
+    return (
+      <EmptyState
+        icone={CalendarDays}
+        titulo="Bem-vindo(a) ao seu painel de organizador!"
+        descricao="Aqui você cria eventos, acompanha inscrições, faz o check-in por QR code e vê os relatórios. Comece criando seu primeiro evento."
+        acao={
+          <Link to="/painel/eventos?novo=1" className="inline-flex h-10 items-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-brand-700">
+            Criar meu primeiro evento
+          </Link>
+        }
+      />
+    );
+  }
   const presenca = taxaPresencaGeral(taxaPresencaPorEvento);
   const grafico = eventosPorCategoria.map((c) => ({ nome: CATEGORIAS[c.categoria] || c.categoria, total: c.total }));
 
@@ -51,7 +67,7 @@ export default function Dashboard() {
     <>
       <PageHeader
         titulo="Dashboard"
-        descricao="Visão geral dos eventos acadêmicos"
+        descricao="Números dos eventos que você organiza"
         acoes={
           <Button variante="secundario" icone={RefreshCw} onClick={recarregar} carregando={carregando}>
             Atualizar
@@ -61,7 +77,7 @@ export default function Dashboard() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard titulo="Eventos" valor={totais.eventos} icone={CalendarDays} />
-        <StatCard titulo="Participantes" valor={totais.participantes} icone={Users} cor="sky" />
+        <StatCard titulo="Participantes inscritos" valor={totais.participantes} icone={Users} cor="sky" />
         <StatCard
           titulo="Inscrições confirmadas"
           valor={totais.inscricoes.confirmadas}
@@ -125,7 +141,7 @@ export default function Dashboard() {
               {eventosMaisConcorridos.map((e) => (
                 <li key={e.eventoId}>
                   <div className="mb-1.5 flex items-start justify-between gap-2">
-                    <Link to={`/admin/eventos/${e.eventoId}`} className="text-sm font-medium text-slate-800 hover:text-brand-600">
+                    <Link to={`/painel/eventos/${e.eventoId}`} className="text-sm font-medium text-slate-800 hover:text-brand-600">
                       {e.titulo}
                     </Link>
                     <span className="shrink-0 text-xs font-semibold text-slate-600">{formatarPercentual(e.ocupacaoPercentual)}</span>
@@ -160,7 +176,7 @@ export default function Dashboard() {
                 {taxaPresencaPorEvento.map((e) => (
                   <tr key={e.eventoId} className="hover:bg-slate-50/70">
                     <td className="px-4 py-3">
-                      <Link to={`/admin/eventos/${e.eventoId}`} className="font-medium text-slate-800 hover:text-brand-600">
+                      <Link to={`/painel/eventos/${e.eventoId}`} className="font-medium text-slate-800 hover:text-brand-600">
                         {e.titulo}
                       </Link>
                       <p className="text-xs text-slate-500">{formatarDataHora(e.data)}</p>

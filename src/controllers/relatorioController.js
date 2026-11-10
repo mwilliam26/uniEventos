@@ -2,6 +2,7 @@ const Evento = require('../models/Evento');
 const Participante = require('../models/Participante');
 const Palestrante = require('../models/Palestrante');
 const Inscricao = require('../models/Inscricao');
+const { ehAdmin } = require('../utils/permissoes');
 
 /**
  * GET /api/relatorios/resumo — Regra 11 (aggregate)
@@ -9,9 +10,18 @@ const Inscricao = require('../models/Inscricao');
  * - total de eventos por categoria
  * - eventos mais concorridos (inscrições confirmadas / vagas)
  * - taxa de presença por evento
+ *
+ * O organizador vê apenas os números dos próprios eventos; o admin vê tudo.
  */
 exports.resumo = async (req, res) => {
   const { limite } = req.validated.query;
+  const admin = ehAdmin(req.usuario);
+
+  // Escopo: eventos do organizador logado (admin: todos)
+  const filtroEventos = admin ? {} : { organizador: req.usuario._id };
+  const idsEventos = admin ? null : await Evento.find(filtroEventos).distinct('_id');
+  const filtroInscricoes = admin ? {} : { evento: { $in: idsEventos } };
+  const matchEventos = { $match: filtroEventos };
 
   // Lookup reaproveitado: estatísticas das inscrições de cada evento
   const lookupInscricoes = {
@@ -41,12 +51,14 @@ exports.resumo = async (req, res) => {
   const [porCategoria, maisConcorridos, taxaPresenca, totalEventos, totalParticipantes, totalPalestrantes, inscricoesPorStatus] =
     await Promise.all([
       Evento.aggregate([
+        matchEventos,
         { $group: { _id: '$categoria', total: { $sum: 1 } } },
         { $project: { _id: 0, categoria: '$_id', total: 1 } },
         { $sort: { total: -1, categoria: 1 } },
       ]),
 
       Evento.aggregate([
+        matchEventos,
         lookupInscricoes,
         extrairStats,
         {
@@ -67,6 +79,7 @@ exports.resumo = async (req, res) => {
       ]),
 
       Evento.aggregate([
+        matchEventos,
         lookupInscricoes,
         extrairStats,
         { $match: { confirmadas: { $gt: 0 } } },
@@ -86,10 +99,13 @@ exports.resumo = async (req, res) => {
         { $sort: { taxaPresencaPercentual: -1, inscritos: -1 } },
       ]),
 
-      Evento.countDocuments(),
-      Participante.countDocuments(),
-      Palestrante.countDocuments(),
-      Inscricao.aggregate([{ $group: { _id: '$status', total: { $sum: 1 } } }]),
+      Evento.countDocuments(filtroEventos),
+      // Participantes: total do sistema (admin) ou pessoas inscritas nos meus eventos
+      admin
+        ? Participante.countDocuments()
+        : Inscricao.distinct('participante', { ...filtroInscricoes, status: 'confirmada' }).then((ids) => ids.length),
+      Palestrante.countDocuments(admin ? {} : { criadoPor: req.usuario._id }),
+      Inscricao.aggregate([{ $match: filtroInscricoes }, { $group: { _id: '$status', total: { $sum: 1 } } }]),
     ]);
 
   const inscricoes = { confirmadas: 0, canceladas: 0 };

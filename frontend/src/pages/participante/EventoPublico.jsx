@@ -156,6 +156,8 @@ export default function EventoPublico() {
       </div>
 
       <QrCodeModal inscricao={qrAberto ? inscricao : null} nomeParticipante={usuario?.nome} aoFechar={() => setQrAberto(false)} />
+      {/* Ingresso com confete logo após a inscrição */}
+      <QrCodeModal inscricao={minhas.ingressoNovo} nomeParticipante={usuario?.nome} comemorar aoFechar={minhas.fecharIngressoNovo} />
     </>
   );
 }

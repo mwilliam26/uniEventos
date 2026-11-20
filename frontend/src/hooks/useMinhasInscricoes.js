@@ -14,6 +14,8 @@ export function useMinhasInscricoes() {
   const { pathname } = useLocation();
   const [porEvento, setPorEvento] = useState({});
   const [processando, setProcessando] = useState(null); // id do evento em processamento
+  // Ingresso recém-emitido: abre o ingresso com confete logo após a inscrição
+  const [ingressoNovo, setIngressoNovo] = useState(null);
 
   const recarregar = useCallback(async () => {
     if (!isParticipante) return setPorEvento({});
@@ -29,7 +31,7 @@ export function useMinhasInscricoes() {
     recarregar();
   }, [recarregar, usuario]);
 
-  /** Inscreve no evento. Retorna true se deu certo. */
+  /** Inscreve no evento. Retorna a inscrição (com QR code) se deu certo, ou false. */
   const inscrever = async (evento) => {
     if (!usuario) {
       navigate(`/login?redirect=${encodeURIComponent(pathname)}`);
@@ -37,10 +39,10 @@ export function useMinhasInscricoes() {
     }
     setProcessando(evento._id);
     try {
-      await meService.inscrever(evento._id);
-      toastSucesso(`Inscrição confirmada em "${evento.titulo}"!`);
+      const inscricao = await meService.inscrever(evento._id);
+      setIngressoNovo(inscricao); // a confirmação aparece no próprio ingresso
       await recarregar();
-      return true;
+      return inscricao;
     } catch (err) {
       toastErro(err); // vagas esgotadas, duplicada, evento indisponível...
       return false;
@@ -67,5 +69,5 @@ export function useMinhasInscricoes() {
     }
   };
 
-  return { porEvento, inscrever, cancelar, processando, recarregar };
+  return { porEvento, inscrever, cancelar, processando, recarregar, ingressoNovo, fecharIngressoNovo: () => setIngressoNovo(null) };
 }

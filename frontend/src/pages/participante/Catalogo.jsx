@@ -9,6 +9,7 @@ import Pagination from '../../components/ui/Pagination';
 import EmptyState from '../../components/ui/EmptyState';
 import { Carregando } from '../../components/ui/Spinner';
 import BotaoInscricao from '../../components/BotaoInscricao';
+import QrCodeModal from '../../components/QrCodeModal';
 import { useApi } from '../../hooks/useApi';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useAuth } from '../../hooks/useAuth';
@@ -170,6 +171,9 @@ export default function Catalogo() {
           </div>
         </>
       )}
+
+      {/* Ingresso com confete logo após a inscrição */}
+      <QrCodeModal inscricao={minhas.ingressoNovo} nomeParticipante={usuario?.nome} comemorar aoFechar={minhas.fecharIngressoNovo} />
     </>
   );
 }

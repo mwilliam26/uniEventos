@@ -1,17 +1,19 @@
 import Spinner from './Spinner';
 
 const VARIANTES = {
-  primario: 'bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-500 shadow-sm',
-  secundario: 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 focus-visible:ring-brand-500 shadow-sm',
-  perigo: 'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500 shadow-sm',
-  sucesso: 'bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-500 shadow-sm',
-  fantasma: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-brand-500',
+  primario: 'bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-600',
+  secundario: 'bg-white text-ink border border-line-strong hover:bg-surface focus-visible:ring-brand-600',
+  escuro: 'bg-ink text-white hover:bg-brand-900/90 focus-visible:ring-ink',
+  perigo: 'bg-alpine-danger text-white hover:bg-alpine-danger/90 focus-visible:ring-alpine-danger',
+  sucesso: 'bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-600',
+  fantasma: 'text-ink-muted hover:bg-surface-hover hover:text-ink focus-visible:ring-brand-600',
 };
 
 const TAMANHOS = {
-  sm: 'h-8 px-3 text-xs gap-1.5',
-  md: 'h-10 px-4 text-sm gap-2',
-  icone: 'h-8 w-8 justify-center',
+  sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
+  md: 'h-10 px-4 text-sm gap-2 rounded-[10px]',
+  lg: 'h-11 px-5 text-sm gap-2 rounded-[10px]',
+  icone: 'h-8 w-8 justify-center rounded-lg',
 };
 
 /** Botão padrão. Use "carregando" para desabilitar e exibir spinner. */
@@ -30,10 +32,10 @@ export default function Button({
     <button
       type={type}
       disabled={disabled || carregando}
-      className={`inline-flex items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTES[variante]} ${TAMANHOS[tamanho]} ${className}`}
+      className={`inline-flex cursor-pointer items-center justify-center font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55 ${VARIANTES[variante] || VARIANTES.primario} ${TAMANHOS[tamanho] || TAMANHOS.md} ${className}`}
       {...props}
     >
-      {carregando ? <Spinner tamanho={16} /> : Icone ? <Icone size={tamanho === 'md' ? 16 : 15} /> : null}
+      {carregando ? <Spinner tamanho={16} /> : Icone ? <Icone size={tamanho === 'sm' ? 14 : 16} /> : null}
       {children}
     </button>
   );

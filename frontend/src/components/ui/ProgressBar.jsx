@@ -1,23 +1,24 @@
-/** Barra de ocupação de vagas: verde < 70%, âmbar < 100%, vermelho = lotado */
+/** Barra de ocupação de vagas: evergreen < 70%, âmbar < 100%, crimson = lotado */
 export default function ProgressBar({ ocupadas = 0, total = 0, compacto = false }) {
   const pct = total > 0 ? Math.min((ocupadas / total) * 100, 100) : 0;
   const disponiveis = Math.max(total - ocupadas, 0);
-  const cor = pct >= 100 ? 'bg-red-500' : pct >= 70 ? 'bg-amber-500' : 'bg-emerald-500';
+  const cor = pct >= 100 ? 'bg-alpine-danger' : pct >= 70 ? 'bg-alpine-warn' : 'bg-brand-600';
+  const pad = (n) => String(n).padStart(2, '0');
 
   return (
     <div>
       {!compacto && (
         <div className="mb-1.5 flex items-center justify-between text-xs">
-          <span className="text-slate-600">
-            <strong className="text-slate-900">{ocupadas}</strong> de {total} vagas ocupadas
+          <span className="font-mono font-semibold text-ink">
+            {pad(ocupadas)}/{pad(total)} vagas
           </span>
-          <span className={disponiveis === 0 ? 'font-semibold text-red-600' : 'text-slate-500'}>
-            {disponiveis === 0 ? 'Esgotado' : `${disponiveis} disponíveis`}
+          <span className={disponiveis === 0 ? 'font-semibold text-alpine-danger' : 'font-medium text-brand-600'}>
+            {disponiveis === 0 ? 'Lotado' : `${disponiveis} livres`}
           </span>
         </div>
       )}
       <div
-        className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
+        className="h-1.5 w-full overflow-hidden rounded-full bg-surface-hover"
         role="progressbar"
         aria-valuenow={Math.round(pct)}
         aria-valuemin={0}

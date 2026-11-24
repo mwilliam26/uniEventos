@@ -72,7 +72,8 @@ export default function EventoFormModal({ aberto, evento, aoFechar, aoSalvar }) 
     <Modal
       aberto={aberto}
       aoFechar={aoFechar}
-      titulo={editando ? 'Editar evento' : 'Novo evento'}
+      eyebrow="Publicação no Catálogo"
+      titulo={editando ? 'Editar evento acadêmico' : 'Novo evento acadêmico'}
       tamanho="lg"
       rodape={
         <>
@@ -92,28 +93,36 @@ export default function EventoFormModal({ aberto, evento, aoFechar, aoSalvar }) 
         <Input label="Local" placeholder="Ex.: Auditório Central" {...campo('local')} />
         <Input label="Vagas" type="number" min={1} obrigatorio {...campo('vagas')} />
         <Select label="Categoria" opcoes={opcoes(CATEGORIAS)} {...campo('categoria')} />
-        <Select label="Status" opcoes={opcoes(STATUS_EVENTO)} {...campo('status')} />
+        <Select label="Status" opcoes={opcoes(STATUS_EVENTO)} className="sm:col-span-2" {...campo('status')} />
 
         <fieldset className="sm:col-span-2">
-          <legend className="mb-1.5 text-sm font-medium text-slate-700">Palestrantes</legend>
+          <legend className="mb-2 text-[13px] font-semibold text-ink">Palestrantes vinculados</legend>
           {palestrantes.length === 0 ? (
-            <p className="text-sm text-slate-500">Nenhum palestrante cadastrado.</p>
+            <p className="rounded-[10px] border border-line bg-surface p-3 text-sm text-ink-muted">Nenhum palestrante cadastrado.</p>
           ) : (
-            <div className="grid max-h-44 gap-1 overflow-y-auto rounded-lg border border-slate-200 p-2 sm:grid-cols-2">
-              {palestrantes.map((p) => (
-                <label key={p._id} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-slate-50">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-slate-300 accent-brand-600"
-                    checked={valores.palestrantes.includes(p._id)}
-                    onChange={() => alternarPalestrante(p._id)}
-                  />
-                  <span className="truncate">
-                    {p.nome}
-                    {p.area && <span className="text-slate-400"> · {p.area}</span>}
-                  </span>
-                </label>
-              ))}
+            <div className="grid max-h-48 gap-2 overflow-y-auto rounded-[10px] border border-line bg-surface p-3 sm:grid-cols-2">
+              {palestrantes.map((p) => {
+                const marcado = valores.palestrantes.includes(p._id);
+                return (
+                  <label
+                    key={p._id}
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-[13px] transition-colors ${
+                      marcado ? 'border-brand-200 bg-brand-50 font-semibold text-ink' : 'border-line bg-white font-medium text-ink-muted hover:border-line-strong'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 rounded accent-brand-600"
+                      checked={marcado}
+                      onChange={() => alternarPalestrante(p._id)}
+                    />
+                    <span className="truncate">
+                      {p.nome}
+                      {p.area && <span className="font-normal text-ink-subtle"> · {p.area}</span>}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
           )}
         </fieldset>

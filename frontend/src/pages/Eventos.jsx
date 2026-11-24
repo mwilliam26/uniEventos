@@ -31,57 +31,70 @@ const ORDENACOES = [
 ];
 
 function EventoCard({ evento, aoEditar, aoExcluir }) {
+  const esgotado = evento.status === 'aberto' && evento.vagasDisponiveis === 0;
   return (
-    <article className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <Badge cor="brand">{CATEGORIAS[evento.categoria]}</Badge>
-        <Badge cor={COR_STATUS[evento.status]}>{STATUS_EVENTO[evento.status]}</Badge>
-      </div>
-
-      <Link to={`/painel/eventos/${evento._id}`} className="group">
-        <h3 className="line-clamp-2 text-base font-semibold text-slate-900 group-hover:text-brand-600">{evento.titulo}</h3>
-      </Link>
-
-      <dl className="mt-3 space-y-1.5 text-sm text-slate-600">
-        <div className="flex items-center gap-2">
-          <CalendarDays size={15} className="shrink-0 text-slate-400" />
-          <dd>{formatarDataHora(evento.data)}</dd>
+    <article className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-white p-5 transition-colors hover:border-line-strong">
+      <div>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <Badge cor="brand">{CATEGORIAS[evento.categoria]}</Badge>
+          <Badge cor={esgotado ? 'red' : COR_STATUS[evento.status]}>{esgotado ? 'Esgotado' : STATUS_EVENTO[evento.status]}</Badge>
         </div>
-        {evento.local && (
-          <div className="flex items-center gap-2">
-            <MapPin size={15} className="shrink-0 text-slate-400" />
-            <dd className="truncate">{evento.local}</dd>
-          </div>
-        )}
-        {evento.palestrantes?.length > 0 && (
-          <div className="flex items-center gap-2">
-            <Users size={15} className="shrink-0 text-slate-400" />
-            <dd className="truncate">{evento.palestrantes.map((p) => p.nome).join(', ')}</dd>
-          </div>
-        )}
-      </dl>
 
-      <div className="mt-4">
-        <ProgressBar ocupadas={evento.vagasOcupadas} total={evento.vagas} />
+        <Link to={`/painel/eventos/${evento._id}`} className="group block">
+          <h3
+            className={`line-clamp-2 text-[17px] leading-[23px] font-bold tracking-[-0.02em] transition-colors group-hover:text-brand-600 ${
+              evento.status === 'cancelado' ? 'text-ink-muted' : 'text-ink'
+            }`}
+          >
+            {evento.titulo}
+          </h3>
+        </Link>
+
+        <dl className="mt-3 space-y-1.5 text-[13px] text-ink-muted">
+          <div className="flex items-center gap-2">
+            <CalendarDays size={14} className="shrink-0 text-ink-subtle" />
+            <dd className="font-mono text-xs">{formatarDataHora(evento.data)}</dd>
+          </div>
+          {evento.local && (
+            <div className="flex items-center gap-2">
+              <MapPin size={14} className="shrink-0 text-ink-subtle" />
+              <dd className="truncate">{evento.local}</dd>
+            </div>
+          )}
+          {evento.palestrantes?.length > 0 && (
+            <div className="flex items-center gap-2">
+              <Users size={14} className="shrink-0 text-ink-subtle" />
+              <dd className="truncate">{evento.palestrantes.map((p) => p.nome).join(', ')}</dd>
+            </div>
+          )}
+        </dl>
       </div>
 
-      <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-4">
-        <Link
-          to={`/painel/eventos/${evento._id}`}
-          className="mr-auto text-sm font-medium text-brand-600 hover:text-brand-700"
-        >
-          Ver detalhes →
-        </Link>
-        <Button variante="fantasma" tamanho="icone" icone={Pencil} onClick={() => aoEditar(evento)} aria-label="Editar evento" title="Editar" />
-        <Button
-          variante="fantasma"
-          tamanho="icone"
-          icone={Trash2}
-          className="hover:bg-red-50 hover:text-red-600"
-          onClick={() => aoExcluir(evento)}
-          aria-label="Excluir evento"
-          title="Excluir"
-        />
+      <div className="space-y-4">
+        <ProgressBar ocupadas={evento.vagasOcupadas} total={evento.vagas} />
+        <div className="flex items-center gap-2 border-t border-line pt-3.5">
+          <Link to={`/painel/eventos/${evento._id}`} className="mr-auto text-[13px] font-bold text-brand-600 transition-colors hover:text-brand-700">
+            Ver detalhes →
+          </Link>
+          <Button
+            variante="fantasma"
+            tamanho="icone"
+            icone={Pencil}
+            className="bg-surface text-ink-muted hover:bg-surface-hover hover:text-ink"
+            onClick={() => aoEditar(evento)}
+            aria-label="Editar evento"
+            title="Editar"
+          />
+          <Button
+            variante="fantasma"
+            tamanho="icone"
+            icone={Trash2}
+            className="bg-alpine-danger-soft text-alpine-danger hover:bg-alpine-danger hover:text-white"
+            onClick={() => aoExcluir(evento)}
+            aria-label="Excluir evento"
+            title="Excluir"
+          />
+        </div>
       </div>
     </article>
   );
@@ -94,14 +107,12 @@ export default function Eventos() {
   const [filtros, setFiltros] = useState(FILTROS_INICIAIS);
   const [sort, setSort] = useState('data');
   const [page, setPage] = useState(1);
-  // ?novo=1 (botão "Criar evento" do site) já abre o formulário
   const [editando, setEditando] = useState(() => (params.get('novo') ? {} : null));
 
   useEffect(() => {
     if (params.get('novo')) setParams({}, { replace: true });
   }, [params, setParams]);
 
-  // Campos de texto aguardam o usuário parar de digitar
   const busca = useDebounce(filtros.busca);
   const local = useDebounce(filtros.local);
   const { categoria, status, dataInicio, dataFim } = filtros;
@@ -114,8 +125,7 @@ export default function Eventos() {
     () =>
       periodoInvalido
         ? Promise.resolve(null)
-        : // Organizador vê só os próprios eventos; o super admin vê todos
-          eventosService.listar({ page, limit: 9, sort, busca, local, categoria, status, dataInicio, dataFim, meus: isAdmin ? undefined : true }),
+        : eventosService.listar({ page, limit: 9, sort, busca, local, categoria, status, dataInicio, dataFim, meus: isAdmin ? undefined : true }),
     [page, sort, busca, local, categoria, status, dataInicio, dataFim, isAdmin]
   );
 
@@ -142,8 +152,9 @@ export default function Eventos() {
   return (
     <>
       <PageHeader
+        eyebrow={dados ? `Gestão · ${String(dados.total).padStart(2, '0')} Eventos` : 'Gestão de Eventos'}
         titulo={isAdmin ? 'Todos os eventos' : 'Meus eventos'}
-        descricao={isAdmin ? 'Eventos de todos os organizadores' : 'Eventos que você organiza'}
+        descricao={isAdmin ? 'Eventos de todos os organizadores da plataforma.' : 'Eventos que você organiza — edite detalhes, acompanhe vagas e gerencie inscritos.'}
         acoes={
           <Button icone={Plus} onClick={() => setEditando({})}>
             Novo evento
@@ -207,10 +218,25 @@ export default function Eventos() {
         </Card>
       ) : (
         <>
-          <div className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-3 ${carregando ? 'opacity-60' : ''}`}>
+          <div className={`grid gap-5 sm:grid-cols-2 xl:grid-cols-3 ${carregando ? 'opacity-60' : ''}`}>
             {dados.dados.map((evento) => (
               <EventoCard key={evento._id} evento={evento} aoEditar={setEditando} aoExcluir={excluir} />
             ))}
+            {!temFiltro && page === 1 && (
+              <button
+                type="button"
+                onClick={() => setEditando({})}
+                className="flex min-h-[240px] cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-line-strong bg-surface p-6 text-center transition-colors hover:border-brand-600 hover:bg-brand-50/40"
+              >
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                  <Plus size={22} />
+                </div>
+                <span className="text-[15px] font-bold text-ink">Criar novo evento</span>
+                <span className="max-w-[220px] text-xs leading-relaxed text-ink-muted">
+                  Publique uma palestra, workshop ou minicurso no catálogo público.
+                </span>
+              </button>
+            )}
           </div>
           <div className="mt-6">
             <Pagination {...dados} aoMudar={setPage} />
@@ -225,7 +251,7 @@ export default function Eventos() {
         aoSalvar={() => {
           setEditando(null);
           recarregar();
-          recarregarUsuario(); // atualiza "Meus eventos" no menu do site
+          recarregarUsuario();
         }}
       />
     </>

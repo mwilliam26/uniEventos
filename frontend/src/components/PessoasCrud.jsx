@@ -14,10 +14,6 @@ import { useFormulario } from '../hooks/useFormulario';
 import { toastErro, toastSucesso } from '../utils/notificacoes';
 import { iniciais } from '../utils/formatacao';
 
-/**
- * Página de CRUD reutilizada por Participantes e Palestrantes.
- * config: { titulo, singular, descricao, service, campos, regras, colunasExtras, filtroTexto }
- */
 export default function PessoasCrud({ config }) {
   const { titulo, singular, descricao, service, campos, regras, colunasExtras, filtroTexto } = config;
   const confirmar = useConfirm();
@@ -28,7 +24,7 @@ export default function PessoasCrud({ config }) {
   const [filtroExtra, setFiltroExtra] = useState('');
   const buscaDebounced = useDebounce(busca);
   const extraDebounced = useDebounce(filtroExtra);
-  const [editando, setEditando] = useState(null); // null = fechado, {} = novo
+  const [editando, setEditando] = useState(null);
 
   useEffect(() => setPage(1), [buscaDebounced, extraDebounced, sort]);
 
@@ -50,7 +46,7 @@ export default function PessoasCrud({ config }) {
       if (dados?.dados.length === 1 && page > 1) setPage(page - 1);
       else recarregar();
     } catch (err) {
-      toastErro(err); // ex.: 409 exclusão bloqueada
+      toastErro(err);
     }
   };
 
@@ -61,18 +57,18 @@ export default function PessoasCrud({ config }) {
     {
       chave: 'nome',
       titulo: (
-        <button className="uppercase" onClick={() => alternarOrdem('nome')}>
+        <button className="cursor-pointer uppercase" onClick={() => alternarOrdem('nome')}>
           Nome{setaOrdem('nome')}
         </button>
       ),
       render: (p) => (
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-600">
             {iniciais(p.nome)}
           </div>
           <div className="min-w-0">
-            <p className="truncate font-medium text-slate-900">{p.nome}</p>
-            <p className="truncate text-xs text-slate-500">{p.email}</p>
+            <p className="truncate font-semibold text-ink">{p.nome}</p>
+            <p className="truncate font-mono text-[11px] text-ink-subtle">{p.email}</p>
           </div>
         </div>
       ),
@@ -83,13 +79,21 @@ export default function PessoasCrud({ config }) {
       titulo: <span className="sr-only">Ações</span>,
       className: 'text-right',
       render: (p) => (
-        <div className="flex justify-end gap-1">
-          <Button variante="fantasma" tamanho="icone" icone={Pencil} onClick={() => setEditando(p)} aria-label={`Editar ${p.nome}`} title="Editar" />
+        <div className="flex justify-end gap-1.5">
+          <Button
+            variante="fantasma"
+            tamanho="icone"
+            icone={Pencil}
+            className="bg-surface text-ink-muted hover:bg-surface-hover hover:text-ink"
+            onClick={() => setEditando(p)}
+            aria-label={`Editar ${p.nome}`}
+            title="Editar"
+          />
           <Button
             variante="fantasma"
             tamanho="icone"
             icone={Trash2}
-            className="hover:bg-red-50 hover:text-red-600"
+            className="bg-alpine-danger-soft text-alpine-danger hover:bg-alpine-danger hover:text-white"
             onClick={() => excluir(p)}
             aria-label={`Excluir ${p.nome}`}
             title="Excluir"
@@ -99,9 +103,17 @@ export default function PessoasCrud({ config }) {
     },
   ];
 
+  const isParticipantes = singular === 'participante';
+
   return (
     <>
       <PageHeader
+        eyebrow={dados ? `Cadastro · ${String(dados.total).padStart(2, '0')} Registros` : 'Cadastro'}
+        badge={
+          isParticipantes ? (
+            <span className="rounded-full bg-ink px-2 py-0.5 font-mono text-[10px] font-semibold text-white uppercase">Super Admin</span>
+          ) : null
+        }
         titulo={titulo}
         descricao={descricao}
         acoes={
@@ -112,7 +124,7 @@ export default function PessoasCrud({ config }) {
       />
 
       <Card semPadding>
-        <div className="grid gap-3 border-b border-slate-100 p-4 sm:grid-cols-[1fr_1fr_auto]">
+        <div className="grid gap-3 border-b border-line p-4 sm:grid-cols-[1fr_1fr_auto]">
           <Input icone={Search} placeholder="Buscar por nome..." value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar por nome" />
           <Input
             placeholder={filtroTexto.placeholder}
@@ -121,7 +133,7 @@ export default function PessoasCrud({ config }) {
             aria-label={filtroTexto.placeholder}
           />
           <select
-            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm shadow-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+            className="h-11 rounded-[10px] border border-line-strong bg-white px-3.5 text-sm font-medium text-ink focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none"
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             aria-label="Ordenar por"
@@ -141,7 +153,7 @@ export default function PessoasCrud({ config }) {
         />
 
         {dados && dados.total > 0 && (
-          <div className="border-t border-slate-100 p-4">
+          <div className="border-t border-line p-4">
             <Pagination {...dados} aoMudar={setPage} />
           </div>
         )}
@@ -173,7 +185,6 @@ function PessoaFormModal({ aberto, item, config, aoFechar, aoSalvar }) {
   }, [aberto, item]);
 
   const salvar = enviar(async (v) => {
-    // Campos vazios com formato próprio (ex.: telefone) não são enviados
     const payload = {};
     campos.forEach((c) => {
       const valor = String(v[c.nome] ?? '').trim();
@@ -185,7 +196,7 @@ function PessoaFormModal({ aberto, item, config, aoFechar, aoSalvar }) {
       toastSucesso(editando ? 'Alterações salvas' : `${singular[0].toUpperCase() + singular.slice(1)} cadastrado(a)`);
       aoSalvar();
     } catch (err) {
-      toastErro(err); // ex.: 409 e-mail duplicado
+      toastErro(err);
       throw err;
     }
   });
@@ -194,6 +205,7 @@ function PessoaFormModal({ aberto, item, config, aoFechar, aoSalvar }) {
     <Modal
       aberto={aberto}
       aoFechar={aoFechar}
+      eyebrow={editando ? 'Edição de Cadastro' : 'Novo Cadastro'}
       titulo={editando ? `Editar ${singular}` : `Novo ${singular}`}
       rodape={
         <>

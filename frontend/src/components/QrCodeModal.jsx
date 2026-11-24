@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { QRCodeCanvas } from 'qrcode.react';
-import { CalendarDays, CheckCircle2, Download, MapPin, Ticket, UserRound, X, XCircle } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Download, MapPin, UserRound, X, XCircle } from 'lucide-react';
 import { formatarCodigo, urlCheckin } from '../utils/codigo';
 import { formatarDataHora, formatarDataLonga } from '../utils/formatacao';
 
@@ -9,13 +9,12 @@ import { formatarDataHora, formatarDataLonga } from '../utils/formatacao';
 /* Confete (só quando a inscrição acabou de ser feita)                  */
 /* ------------------------------------------------------------------ */
 
-const CORES_CONFETE = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#ef4444'];
+const CORES_CONFETE = ['#0f6248', '#1d6fa5', '#2fb380', '#b45309', '#c83232', '#0c1b17'];
 
 function Confete() {
-  // Posições sorteadas uma vez por exibição
   const pecas = useMemo(
     () =>
-      Array.from({ length: 90 }, (_, i) => ({
+      Array.from({ length: 80 }, (_, i) => ({
         left: `${Math.random() * 100}%`,
         top: `${-20 + Math.random() * 10}%`,
         cor: CORES_CONFETE[i % CORES_CONFETE.length],
@@ -39,7 +38,6 @@ function Confete() {
             height: p.largo ? 6 : 12,
             backgroundColor: p.cor,
             transform: `rotate(${p.giro}deg)`,
-            // Cada peça com velocidade e atraso próprios (keyframes "confete" no index.css)
             animation: `confete ${p.duracao} ${p.atraso} linear forwards`,
           }}
         />
@@ -49,10 +47,9 @@ function Confete() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Imagem para download (desenhada em canvas, sem bibliotecas extras)    */
+/* Imagem para download (desenhada em canvas na paleta Alpine)         */
 /* ------------------------------------------------------------------ */
 
-/** Quebra o texto em linhas que cabem na largura */
 function quebrarLinhas(ctx, texto, largura) {
   const linhas = [];
   let atual = '';
@@ -70,53 +67,55 @@ function quebrarLinhas(ctx, texto, largura) {
 function gerarImagemIngresso({ qrCanvas, inscricao, nomeParticipante }) {
   const W = 720;
   const H = 1180;
-  const M = 56; // margem interna
+  const M = 56;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
-  const fonte = (peso, tam) => `${peso} ${tam}px Inter, "Segoe UI", Arial, sans-serif`;
+  const fonte = (peso, tam) => `${peso} ${tam}px "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif`;
+  const mono = (peso, tam) => `${peso} ${tam}px "JetBrains Mono", monospace`;
   const evento = inscricao.evento || {};
 
-  // Fundo e cartão
-  ctx.fillStyle = '#eef2ff';
+  // Fundo e cartão Alpine
+  ctx.fillStyle = '#e6f4ef';
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.roundRect(24, 24, W - 48, H - 48, 32);
   ctx.fill();
 
-  // Faixa da marca
-  ctx.fillStyle = '#4f46e5';
+  // Faixa Alpine Evergreen
+  ctx.fillStyle = '#0f6248';
   ctx.beginPath();
   ctx.roundRect(24, 24, W - 48, 120, [32, 32, 0, 0]);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.font = fonte(700, 34);
+  ctx.font = fonte(800, 34);
   ctx.fillText('UniEventos', M, 96);
-  ctx.font = fonte(500, 22);
+  ctx.fillStyle = '#d1ece2';
+  ctx.font = mono(600, 20);
   ctx.textAlign = 'right';
-  ctx.fillText('Ingresso', W - M, 96);
+  ctx.fillText('INGRESSO DIGITAL', W - M, 94);
   ctx.textAlign = 'left';
 
   // Título do evento
   let y = 210;
-  ctx.fillStyle = '#0f172a';
-  ctx.font = fonte(700, 38);
+  ctx.fillStyle = '#0c1b17';
+  ctx.font = fonte(800, 36);
   for (const linha of quebrarLinhas(ctx, evento.titulo || 'Evento', W - 2 * M).slice(0, 3)) {
     ctx.fillText(linha, M, y);
-    y += 48;
+    y += 46;
   }
 
   // Detalhes
   const detalhe = (rotulo, valor) => {
     y += 18;
-    ctx.fillStyle = '#64748b';
-    ctx.font = fonte(600, 18);
+    ctx.fillStyle = '#73857f';
+    ctx.font = mono(600, 17);
     ctx.fillText(rotulo.toUpperCase(), M, y);
     y += 34;
-    ctx.fillStyle = '#1e293b';
-    ctx.font = fonte(500, 26);
+    ctx.fillStyle = '#0c1b17';
+    ctx.font = fonte(600, 25);
     for (const linha of quebrarLinhas(ctx, valor, W - 2 * M).slice(0, 2)) {
       ctx.fillText(linha, M, y);
       y += 34;
@@ -129,7 +128,7 @@ function gerarImagemIngresso({ qrCanvas, inscricao, nomeParticipante }) {
   // Linha picotada
   y += 24;
   ctx.setLineDash([12, 10]);
-  ctx.strokeStyle = '#cbd5e1';
+  ctx.strokeStyle = '#c1cfc9';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(M, y);
@@ -143,10 +142,10 @@ function gerarImagemIngresso({ qrCanvas, inscricao, nomeParticipante }) {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(qrCanvas, (W - qr) / 2, qrY, qr, qr);
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#1e293b';
-  ctx.font = fonte(700, 32);
+  ctx.fillStyle = '#0c1b17';
+  ctx.font = mono(700, 32);
   ctx.fillText(formatarCodigo(inscricao.codigo), W / 2, qrY + qr + 56);
-  ctx.fillStyle = '#64748b';
+  ctx.fillStyle = '#4f615b';
   ctx.font = fonte(500, 20);
   ctx.fillText('Apresente este QR code na entrada do evento', W / 2, qrY + qr + 92);
 
@@ -157,31 +156,24 @@ function gerarImagemIngresso({ qrCanvas, inscricao, nomeParticipante }) {
 /* Ingresso                                                            */
 /* ------------------------------------------------------------------ */
 
-/** Linha "rótulo + valor" do ingresso */
 function Detalhe({ icone: Icone, rotulo, children }) {
   return (
-    <div className="flex gap-3">
-      <Icone size={18} className="mt-0.5 shrink-0 text-brand-500" />
+    <div className="flex items-start gap-3">
+      <Icone size={16} className="mt-0.5 shrink-0 text-brand-600" />
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">{rotulo}</p>
-        <p className="text-sm font-medium text-slate-800 first-letter:uppercase">{children}</p>
+        <p className="font-mono text-[10px] font-semibold tracking-[0.08em] text-ink-subtle uppercase">{rotulo}</p>
+        <p className="text-sm font-semibold text-ink first-letter:uppercase">{children}</p>
       </div>
     </div>
   );
 }
 
-/* Recortes laterais do ingresso: o gradiente deixa os cantos transparentes de verdade */
-const RAIO_RECORTE = 16;
+const RAIO_RECORTE = 14;
 const recorte = (lado) => ({
   background: `radial-gradient(circle at 0 ${lado}, transparent ${RAIO_RECORTE}px, #fff ${RAIO_RECORTE + 0.5}px) left / 51% 100% no-repeat,
     radial-gradient(circle at 100% ${lado}, transparent ${RAIO_RECORTE}px, #fff ${RAIO_RECORTE + 0.5}px) right / 51% 100% no-repeat`,
 });
 
-/**
- * Ingresso da inscrição com o QR code de check-in.
- * - inscricao: { codigo, status, presenca, dataPresenca, evento: { titulo, data, local } }
- * - comemorar: true logo após a inscrição (mostra confete e "Inscrição confirmada!")
- */
 export default function QrCodeModal({ inscricao, nomeParticipante, aoFechar, comemorar = false }) {
   const canvasRef = useRef(null);
   const [confete, setConfete] = useState(false);
@@ -189,7 +181,6 @@ export default function QrCodeModal({ inscricao, nomeParticipante, aoFechar, com
   const evento = inscricao?.evento;
   const cancelada = inscricao?.status === 'cancelada';
 
-  // Confete por alguns segundos, só na comemoração
   useEffect(() => {
     if (!aberto || !comemorar) return undefined;
     setConfete(true);
@@ -197,7 +188,6 @@ export default function QrCodeModal({ inscricao, nomeParticipante, aoFechar, com
     return () => clearTimeout(t);
   }, [aberto, comemorar]);
 
-  // ESC fecha e a página de fundo não rola
   useEffect(() => {
     if (!aberto) return undefined;
     const onKey = (e) => e.key === 'Escape' && aoFechar?.();
@@ -235,90 +225,93 @@ export default function QrCodeModal({ inscricao, nomeParticipante, aoFechar, com
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4" role="dialog" aria-modal="true" aria-label={titulo}>
-      <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={aoFechar} />
+      <div className="fixed inset-0 bg-ink/85 backdrop-blur-sm" onClick={aoFechar} />
       {confete && <Confete />}
 
-      <div className="relative z-10 my-auto w-full max-w-sm animate-ingresso">
-        <button
-          type="button"
-          onClick={aoFechar}
-          className="absolute -top-11 right-0 rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white"
-          aria-label="Fechar"
-        >
-          <X size={22} />
-        </button>
+      <div className="relative z-10 my-auto w-full max-w-[420px] animate-ingresso">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-brand-200 uppercase">Ingresso Digital · UniEventos</span>
+          <button
+            type="button"
+            onClick={aoFechar}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+            aria-label="Fechar"
+          >
+            <X size={18} />
+          </button>
+        </div>
 
-        {/* drop-shadow acompanha o formato recortado do ingresso */}
         <div className="drop-shadow-2xl">
-          {/* Parte de cima: confirmação e dados */}
-          <section className="rounded-t-2xl px-7 pt-7 pb-6" style={recorte('100%')}>
-            <div className="flex flex-col items-center text-center">
-              <div className={`animate-check rounded-full p-3 ${cancelada ? 'bg-red-50 text-red-600' : 'bg-brand-50 text-brand-600'}`}>
-                {cancelada ? <XCircle size={36} /> : <CheckCircle2 size={36} />}
-              </div>
-              <h2 className="mt-3 text-xl font-semibold text-slate-900">{titulo}</h2>
-              <p className="mt-1 text-sm text-slate-500">{subtitulo}</p>
+          {/* Topo colorido Alpine */}
+          <div className={`rounded-t-[20px] px-7 pt-7 pb-6 text-center text-white ${cancelada ? 'bg-alpine-danger' : 'bg-brand-600'}`}>
+            <div className="mx-auto flex h-12 w-12 animate-check items-center justify-center rounded-full bg-white/15">
+              {cancelada ? <XCircle size={26} /> : <CheckCircle2 size={26} />}
             </div>
+            <h2 className="mt-3 text-xl font-extrabold tracking-[-0.025em]">{titulo}</h2>
+            <p className="mt-1 text-[13px] text-white/85">{subtitulo}</p>
+          </div>
 
-            <div className="mt-6 border-t-2 border-dashed border-slate-200 pt-5">
-              <p className="flex items-start gap-2 text-base font-semibold text-slate-900">
-                <Ticket size={18} className="mt-0.5 shrink-0 text-brand-500" />
-                {evento?.titulo || 'Evento'}
-              </p>
-              <div className="mt-4 space-y-3">
-                <Detalhe icone={CalendarDays} rotulo="Data">
-                  {formatarDataLonga(evento?.data)}
+          {/* Dados do evento com recorte inferior */}
+          <section className="px-7 pt-6 pb-5" style={recorte('100%')}>
+            <p className="text-lg font-bold tracking-[-0.02em] text-ink">{evento?.titulo || 'Evento'}</p>
+            <div className="mt-4 space-y-3">
+              <Detalhe icone={CalendarDays} rotulo="Data">
+                {formatarDataLonga(evento?.data)}
+              </Detalhe>
+              {evento?.local && (
+                <Detalhe icone={MapPin} rotulo="Local">
+                  {evento.local}
                 </Detalhe>
-                {evento?.local && (
-                  <Detalhe icone={MapPin} rotulo="Local">
-                    {evento.local}
-                  </Detalhe>
-                )}
-                {nomeParticipante && (
-                  <Detalhe icone={UserRound} rotulo="Participante">
-                    {nomeParticipante}
-                  </Detalhe>
-                )}
-              </div>
+              )}
+              {nomeParticipante && (
+                <Detalhe icone={UserRound} rotulo="Participante">
+                  {nomeParticipante}
+                </Detalhe>
+              )}
             </div>
           </section>
 
-          {/* Parte de baixo: QR code (a linha picotada fica entre os dois recortes) */}
-          <section className="rounded-b-2xl px-7 pb-7 text-center" style={recorte('0')}>
-            <div className="mx-2 mb-5 border-t-2 border-dashed border-slate-200" aria-hidden="true" />
-            <div className={`mx-auto inline-block rounded-xl border border-slate-100 p-2 ${cancelada ? 'opacity-30 grayscale' : ''}`}>
+          {/* QR Code com recorte superior + linha picotada */}
+          <section className="rounded-b-[20px] px-7 pb-7 text-center" style={recorte('0')}>
+            <div className="mx-2 mb-5 border-t-2 border-dashed border-line-strong" aria-hidden="true" />
+            <div className={`mx-auto inline-block rounded-2xl border border-line bg-white p-3 ${cancelada ? 'opacity-30 grayscale' : ''}`}>
               <QRCodeCanvas
                 ref={canvasRef}
                 value={urlCheckin(inscricao.codigo)}
-                size={200}
+                size={188}
                 level="M"
-                marginSize={2}
+                marginSize={1}
+                fgColor="#0c1b17"
                 title={`QR code da inscrição ${formatarCodigo(inscricao.codigo)}`}
               />
             </div>
-            <p className="mt-3 font-mono text-lg font-semibold tracking-[0.2em] text-slate-800" aria-label="Código da inscrição">
+            <p className="mt-3.5 font-mono text-lg font-bold tracking-[0.18em] text-ink" aria-label="Código da inscrição">
               {formatarCodigo(inscricao.codigo)}
             </p>
-            <p className="text-xs text-slate-400">Se a câmera falhar, a equipe pode digitar este código</p>
+            <p className="mt-1 text-xs text-ink-subtle">Se a câmera falhar, a equipe pode digitar este código</p>
 
             {inscricao.presenca && (
-              <p className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
-                <CheckCircle2 size={16} />
+              <p className="mt-4 flex items-center justify-center gap-2 rounded-[10px] border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-600">
+                <CheckCircle2 size={15} />
                 Presença confirmada{inscricao.dataPresenca ? ` em ${formatarDataHora(inscricao.dataPresenca)}` : ''}
               </p>
             )}
           </section>
         </div>
 
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex gap-2.5">
           <button
             type="button"
             onClick={baixar}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-brand-700 shadow-sm hover:bg-brand-50"
+            className="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-white text-sm font-bold text-ink transition-colors hover:bg-brand-50"
           >
-            <Download size={16} /> Baixar ingresso
+            <Download size={16} /> Baixar ingresso PNG
           </button>
-          <button type="button" onClick={aoFechar} className="h-11 rounded-xl px-5 text-sm font-medium text-white ring-1 ring-white/40 hover:bg-white/10">
+          <button
+            type="button"
+            onClick={aoFechar}
+            className="h-11 cursor-pointer rounded-[10px] border border-white/25 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+          >
             Fechar
           </button>
         </div>

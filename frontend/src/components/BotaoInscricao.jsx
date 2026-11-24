@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Settings, UserPlus } from 'lucide-react';
+import { Check, Settings, UserPlus } from 'lucide-react';
 import Button from './ui/Button';
 import { useAuth } from '../hooks/useAuth';
 
 /** Por que o evento não aceita inscrição agora (ou null) */
 export function motivoIndisponivel(evento) {
-  if (evento.status === 'cancelado') return 'Evento cancelado';
-  if (evento.status === 'encerrado') return 'Evento encerrado';
-  if (new Date(evento.data) < new Date()) return 'Evento já realizado';
+  if (evento.status === 'cancelado') return 'Cancelado';
+  if (evento.status === 'encerrado') return 'Encerrado';
+  if (new Date(evento.data) < new Date()) return 'Já realizado';
   if (evento.vagasDisponiveis === 0) return 'Vagas esgotadas';
   return null;
 }
@@ -26,17 +26,19 @@ export default function BotaoInscricao({ evento, inscricao, processando, aoInscr
     return (
       <Link
         to={`/painel/eventos/${evento._id}`}
-        className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 ${className}`}
+        className={`inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-line-strong bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface ${className}`}
       >
-        <Settings size={16} /> Gerenciar evento
+        <Settings size={15} /> Gerenciar evento
       </Link>
     );
   }
 
   if (inscricao) {
     return (
-      <span className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-50 px-4 text-sm font-medium text-emerald-700 ring-1 ring-emerald-600/20 ring-inset ${className}`}>
-        <CheckCircle2 size={16} /> Você está inscrito(a)
+      <span
+        className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-brand-200 bg-brand-50 px-4 text-sm font-semibold text-brand-600 ${className}`}
+      >
+        <Check size={16} strokeWidth={2.5} /> Inscrito(a)
       </span>
     );
   }
@@ -44,9 +46,11 @@ export default function BotaoInscricao({ evento, inscricao, processando, aoInscr
   const motivo = motivoIndisponivel(evento);
   if (motivo) {
     return (
-      <Button variante="secundario" disabled className={className}>
+      <span
+        className={`inline-flex h-10 cursor-not-allowed items-center justify-center rounded-[10px] border border-line bg-surface px-4 text-sm font-semibold text-ink-subtle ${className}`}
+      >
         {motivo}
-      </Button>
+      </span>
     );
   }
 

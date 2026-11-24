@@ -1,14 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import QrScanner from 'qr-scanner';
-import { Camera, CameraOff } from 'lucide-react';
+import { Camera, CameraOff, QrCode } from 'lucide-react';
 import Button from './ui/Button';
 
-/**
- * Leitor de QR code pela câmera (biblioteca qr-scanner).
- * Chama aoLer(texto) a cada leitura; leituras repetidas do mesmo QR
- * em menos de 3 segundos são ignoradas.
- * A câmera só funciona em https ou em localhost.
- */
 export default function LeitorQrCode({ aoLer, pausado = false }) {
   const videoRef = useRef(null);
   const scannerRef = useRef(null);
@@ -22,7 +16,6 @@ export default function LeitorQrCode({ aoLer, pausado = false }) {
   aoLerRef.current = aoLer;
   pausadoRef.current = pausado;
 
-  // Libera a câmera ao sair da página
   useEffect(() => () => scannerRef.current?.destroy(), []);
 
   const ligar = async () => {
@@ -65,27 +58,29 @@ export default function LeitorQrCode({ aoLer, pausado = false }) {
 
   return (
     <div>
-      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-slate-900 sm:aspect-video">
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-ink sm:aspect-video">
         <video ref={videoRef} className={`h-full w-full object-cover ${ativo ? '' : 'invisible'}`} muted playsInline />
         {!ativo && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-slate-300">
-            <CameraOff size={36} className="text-slate-500" />
-            <p className="text-sm">Câmera desligada</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
+            <div className="flex h-36 w-36 items-center justify-center rounded-2xl border-2 border-brand-400/70 bg-brand-600/20 text-brand-200">
+              <QrCode size={52} strokeWidth={1.5} />
+            </div>
+            <p className="font-mono text-xs text-brand-100">Ligue a câmera e aponte para o ingresso do participante</p>
           </div>
         )}
       </div>
       {erro && (
-        <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+        <p className="mt-3 rounded-[10px] border border-alpine-danger/30 bg-alpine-danger-soft px-3.5 py-2.5 text-sm font-medium text-alpine-danger" role="alert">
           {erro}
         </p>
       )}
-      <div className="mt-3">
+      <div className="mt-3.5">
         {ativo ? (
-          <Button variante="secundario" icone={CameraOff} onClick={desligar} className="w-full">
+          <Button variante="secundario" tamanho="lg" icone={CameraOff} onClick={desligar} className="w-full">
             Desligar câmera
           </Button>
         ) : (
-          <Button icone={Camera} onClick={ligar} carregando={iniciando} className="w-full">
+          <Button tamanho="lg" icone={Camera} onClick={ligar} carregando={iniciando} className="w-full">
             Ligar câmera
           </Button>
         )}

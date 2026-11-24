@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Check, MapPin, Pencil, Tag, Trash2, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Check, ExternalLink, MapPin, Pencil, Tag, Trash2, UserPlus, X } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -20,7 +20,6 @@ import { CATEGORIAS, COR_STATUS, STATUS_EVENTO, STATUS_INSCRICAO } from '../util
 import { formatarDataHora, formatarDataLonga, iniciais } from '../utils/formatacao';
 import { toastErro, toastSucesso } from '../utils/notificacoes';
 
-/** Motivo pelo qual o evento não aceita inscrições (ou null) */
 function bloqueioInscricao(evento) {
   if (evento.status === 'cancelado') return 'Evento cancelado';
   if (evento.status === 'encerrado') return 'Evento encerrado';
@@ -47,7 +46,6 @@ export default function EventoDetalhe() {
     inscritos.recarregar();
   };
 
-  /** Executa uma ação de inscrição mostrando loading só na linha clicada */
   const acao = async (inscricaoId, fn, mensagem) => {
     setProcessando(inscricaoId);
     try {
@@ -94,27 +92,30 @@ export default function EventoDetalhe() {
   };
 
   const voltar = (
-    <Link to="/painel/eventos" className="mb-2 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
-      <ArrowLeft size={16} /> Eventos
+    <Link to="/painel/eventos" className="mb-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-muted transition-colors hover:text-ink">
+      <ArrowLeft size={15} /> Meus eventos
     </Link>
   );
 
   if (evento.carregando && !evento.dados) return <Carregando texto="Carregando evento..." />;
   if (!evento.dados)
     return (
-      <EmptyState
-        titulo="Evento não encontrado"
-        descricao={evento.erro?.message}
-        acao={
-          <Link to="/painel/eventos" className="text-sm font-medium text-brand-600">
-            Voltar para eventos
-          </Link>
-        }
-      />
+      <div className="rounded-2xl border border-line bg-white">
+        <EmptyState
+          titulo="Evento não encontrado"
+          descricao={evento.erro?.message}
+          acao={
+            <Link to="/painel/eventos" className="text-sm font-semibold text-brand-600">
+              Voltar para eventos
+            </Link>
+          }
+        />
+      </div>
     );
 
   const ev = evento.dados;
   const bloqueio = bloqueioInscricao(ev);
+  const pad = (n) => String(n ?? 0).padStart(2, '0');
 
   const colunas = [
     {
@@ -122,23 +123,28 @@ export default function EventoDetalhe() {
       titulo: 'Participante',
       render: (i) => (
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-600">
             {iniciais(i.participante?.nome)}
           </div>
           <div className="min-w-0">
-            <p className="truncate font-medium text-slate-900">{i.participante?.nome || '(participante removido)'}</p>
-            <p className="truncate text-xs text-slate-500">{i.participante?.email}</p>
+            <p className="truncate font-semibold text-ink">{i.participante?.nome || '(participante removido)'}</p>
+            <p className="truncate font-mono text-[11px] text-ink-subtle">{i.participante?.email}</p>
           </div>
         </div>
       ),
     },
     { chave: 'curso', titulo: 'Curso', className: 'hidden md:table-cell', render: (i) => i.participante?.curso || '—' },
-    { chave: 'dataInscricao', titulo: 'Inscrito em', className: 'hidden sm:table-cell whitespace-nowrap', render: (i) => formatarDataHora(i.dataInscricao) },
+    {
+      chave: 'dataInscricao',
+      titulo: 'Inscrito em',
+      className: 'hidden sm:table-cell whitespace-nowrap font-mono text-xs',
+      render: (i) => formatarDataHora(i.dataInscricao),
+    },
     {
       chave: 'status',
       titulo: 'Situação',
       render: (i) => (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1.5">
           <Badge cor={COR_STATUS[i.status]}>{STATUS_INSCRICAO[i.status]}</Badge>
           {i.status === 'confirmada' && <Badge cor={i.presenca ? 'sky' : 'slate'}>{i.presenca ? 'Presente' : 'Sem presença'}</Badge>}
         </div>
@@ -163,7 +169,7 @@ export default function EventoDetalhe() {
             <Button
               tamanho="sm"
               variante="fantasma"
-              className="text-red-600 hover:bg-red-50 hover:text-red-700"
+              className="text-alpine-danger hover:bg-alpine-danger-soft hover:text-alpine-danger"
               disabled={processando === i.inscricaoId}
               onClick={() => cancelar(i)}
             >
@@ -184,7 +190,12 @@ export default function EventoDetalhe() {
             <Button variante="secundario" icone={Pencil} onClick={() => setEditando(true)}>
               Editar
             </Button>
-            <Button variante="secundario" icone={Trash2} className="text-red-600 hover:bg-red-50" onClick={excluir}>
+            <Button
+              variante="secundario"
+              icone={Trash2}
+              className="border-alpine-danger/30 bg-alpine-danger-soft text-alpine-danger hover:bg-alpine-danger hover:text-white"
+              onClick={excluir}
+            >
               Excluir
             </Button>
           </>
@@ -192,32 +203,46 @@ export default function EventoDetalhe() {
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card titulo="Informações" className="lg:col-span-2">
+        <Card
+          titulo="Informações"
+          acoes={
+            <Link to={`/eventos/${ev._id}`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand-600 hover:text-brand-700">
+              Ver página pública <ExternalLink size={14} />
+            </Link>
+          }
+          className="lg:col-span-2"
+        >
           <div className="mb-4 flex flex-wrap gap-2">
             <Badge cor="brand">{CATEGORIAS[ev.categoria]}</Badge>
-            <Badge cor={COR_STATUS[ev.status]}>{STATUS_EVENTO[ev.status]}</Badge>
+            <Badge cor={COR_STATUS[ev.status]} className="font-mono text-[11px] uppercase">
+              ● {STATUS_EVENTO[ev.status]}
+            </Badge>
           </div>
-          {ev.descricao ? <p className="text-sm leading-relaxed text-slate-600">{ev.descricao}</p> : <p className="text-sm text-slate-400 italic">Sem descrição.</p>}
-          <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+          {ev.descricao ? (
+            <p className="text-sm leading-relaxed text-ink-muted">{ev.descricao}</p>
+          ) : (
+            <p className="text-sm text-ink-subtle italic">Sem descrição.</p>
+          )}
+          <dl className="mt-6 grid gap-4 border-t border-line pt-5 sm:grid-cols-3">
             <div className="flex gap-3">
-              <CalendarDays size={18} className="mt-0.5 shrink-0 text-brand-500" />
+              <CalendarDays size={18} className="mt-0.5 shrink-0 text-brand-600" />
               <div>
-                <dt className="text-xs font-medium text-slate-500 uppercase">Data</dt>
-                <dd className="text-sm text-slate-800 first-letter:uppercase">{formatarDataLonga(ev.data)}</dd>
+                <dt className="font-mono text-[10px] font-semibold tracking-[0.06em] text-ink-subtle uppercase">Data</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-ink first-letter:uppercase">{formatarDataLonga(ev.data)}</dd>
               </div>
             </div>
             <div className="flex gap-3">
-              <MapPin size={18} className="mt-0.5 shrink-0 text-brand-500" />
+              <MapPin size={18} className="mt-0.5 shrink-0 text-brand-600" />
               <div>
-                <dt className="text-xs font-medium text-slate-500 uppercase">Local</dt>
-                <dd className="text-sm text-slate-800">{ev.local || 'A definir'}</dd>
+                <dt className="font-mono text-[10px] font-semibold tracking-[0.06em] text-ink-subtle uppercase">Local</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-ink">{ev.local || 'A definir'}</dd>
               </div>
             </div>
             <div className="flex gap-3">
-              <Tag size={18} className="mt-0.5 shrink-0 text-brand-500" />
+              <Tag size={18} className="mt-0.5 shrink-0 text-brand-600" />
               <div>
-                <dt className="text-xs font-medium text-slate-500 uppercase">Categoria</dt>
-                <dd className="text-sm text-slate-800">{CATEGORIAS[ev.categoria]}</dd>
+                <dt className="font-mono text-[10px] font-semibold tracking-[0.06em] text-ink-subtle uppercase">Categoria</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-ink">{CATEGORIAS[ev.categoria]}</dd>
               </div>
             </div>
           </dl>
@@ -226,31 +251,26 @@ export default function EventoDetalhe() {
         <div className="space-y-6">
           <Card titulo="Vagas">
             <ProgressBar ocupadas={ev.vagasOcupadas} total={ev.vagas} />
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-              {[
-                ['Total', ev.vagas],
-                ['Ocupadas', ev.vagasOcupadas],
-                ['Livres', ev.vagasDisponiveis],
-              ].map(([rotulo, valor]) => (
-                <div key={rotulo} className="rounded-lg bg-slate-50 py-2">
-                  <p className="text-lg font-semibold text-slate-900">{valor}</p>
-                  <p className="text-xs text-slate-500">{rotulo}</p>
-                </div>
-              ))}
+            <div className="mt-4 grid grid-cols-3 gap-2.5 text-center">
+              <div className="rounded-[10px] bg-surface py-2.5">
+                <p className="font-mono text-lg font-bold text-ink">{pad(ev.vagas)}</p>
+                <p className="text-[11px] font-medium text-ink-muted">Total</p>
+              </div>
+              <div className="rounded-[10px] bg-surface py-2.5">
+                <p className="font-mono text-lg font-bold text-ink">{pad(ev.vagasOcupadas)}</p>
+                <p className="text-[11px] font-medium text-ink-muted">Ocupadas</p>
+              </div>
+              <div className="rounded-[10px] bg-brand-50 py-2.5">
+                <p className="font-mono text-lg font-bold text-brand-600">{pad(ev.vagasDisponiveis)}</p>
+                <p className="text-[11px] font-semibold text-brand-600">Livres</p>
+              </div>
             </div>
-            {/* Inscrição manual de outra pessoa: só o super admin (participantes se inscrevem pelo site) */}
             {isAdmin && (
               <Button className="mt-4 w-full" icone={UserPlus} disabled={!!bloqueio} onClick={() => setInscrevendo(true)} title={bloqueio || undefined}>
                 Inscrever participante
               </Button>
             )}
-            {bloqueio ? (
-              <p className="mt-3 text-center text-xs text-slate-500">Inscrições indisponíveis: {bloqueio.toLowerCase()}</p>
-            ) : (
-              <Link to={`/eventos/${ev._id}`} className="mt-3 block text-center text-sm font-medium text-brand-600 hover:text-brand-700">
-                Ver página pública do evento
-              </Link>
-            )}
+            {bloqueio && <p className="mt-3 text-center text-xs text-ink-subtle">Inscrições indisponíveis: {bloqueio.toLowerCase()}</p>}
           </Card>
 
           <Card titulo="Palestrantes">
@@ -258,18 +278,18 @@ export default function EventoDetalhe() {
               <ul className="space-y-3">
                 {ev.palestrantes.map((p) => (
                   <li key={p._id} className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-600">
                       {iniciais(p.nome)}
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-800">{p.nome}</p>
-                      <p className="truncate text-xs text-slate-500">{p.area || p.email}</p>
+                      <p className="truncate text-sm font-semibold text-ink">{p.nome}</p>
+                      <p className="truncate text-xs text-ink-muted">{p.area || p.email}</p>
                     </div>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-slate-500">Nenhum palestrante vinculado.</p>
+              <p className="text-sm text-ink-muted">Nenhum palestrante vinculado.</p>
             )}
           </Card>
         </div>
@@ -281,7 +301,7 @@ export default function EventoDetalhe() {
         className="mt-6"
         semPadding
         acoes={
-          <div className="inline-flex rounded-lg border border-slate-200 p-0.5 text-sm" role="tablist">
+          <div className="inline-flex rounded-[10px] border border-line bg-surface p-0.5 text-xs" role="tablist">
             {[
               ['confirmada', 'Confirmadas'],
               ['cancelada', 'Canceladas'],
@@ -292,8 +312,8 @@ export default function EventoDetalhe() {
                 role="tab"
                 aria-selected={filtroStatus === valor}
                 onClick={() => setFiltroStatus(valor)}
-                className={`rounded-md px-3 py-1 font-medium transition-colors ${
-                  filtroStatus === valor ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                className={`cursor-pointer rounded-md px-3 py-1.5 font-semibold transition-colors ${
+                  filtroStatus === valor ? 'bg-ink text-white' : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {rotulo}

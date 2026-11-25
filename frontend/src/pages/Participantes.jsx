@@ -21,7 +21,7 @@ const config = {
   },
   colunasExtras: [
     { chave: 'curso', titulo: 'Curso', className: 'hidden md:table-cell', render: (p) => p.curso || '—' },
-    { chave: 'telefone', titulo: 'Telefone', className: 'hidden lg:table-cell whitespace-nowrap', render: (p) => p.telefone || '—' },
+    { chave: 'telefone', titulo: 'Telefone', className: 'hidden lg:table-cell whitespace-nowrap font-mono text-xs', render: (p) => p.telefone || '—' },
   ],
 };
 

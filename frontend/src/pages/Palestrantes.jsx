@@ -19,12 +19,22 @@ const config = {
     email: [obrigatorio('Informe o e-mail'), email()],
   },
   colunasExtras: [
-    { chave: 'area', titulo: 'Área', className: 'hidden md:table-cell', render: (p) => p.area || '—' },
+    {
+      chave: 'area',
+      titulo: 'Área',
+      className: 'hidden md:table-cell',
+      render: (p) =>
+        p.area ? (
+          <span className="inline-flex rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-ink">{p.area}</span>
+        ) : (
+          '—'
+        ),
+    },
     {
       chave: 'bio',
       titulo: 'Bio',
       className: 'hidden lg:table-cell max-w-sm',
-      render: (p) => <span className="line-clamp-2 text-slate-500">{p.bio || '—'}</span>,
+      render: (p) => <span className="line-clamp-2 text-ink-muted">{p.bio || '—'}</span>,
     },
   ],
 };

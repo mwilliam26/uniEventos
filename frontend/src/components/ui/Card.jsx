@@ -1,43 +1,63 @@
-/** Contêiner branco com borda. "titulo" e "acoes" são opcionais. */
+/** Contêiner branco com borda 1px Alpine. "titulo" e "acoes" são opcionais. */
 export default function Card({ titulo, subtitulo, acoes, children, className = '', semPadding = false }) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
+    <section className={`rounded-2xl border border-line bg-white ${className}`}>
       {(titulo || acoes) && (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
           <div>
-            {titulo && <h2 className="text-base font-semibold text-slate-900">{titulo}</h2>}
-            {subtitulo && <p className="mt-0.5 text-sm text-slate-500">{subtitulo}</p>}
+            {titulo && <h2 className="text-base font-bold tracking-[-0.015em] text-ink">{titulo}</h2>}
+            {subtitulo && <p className="mt-0.5 text-xs text-ink-subtle">{subtitulo}</p>}
           </div>
           {acoes && <div className="flex flex-wrap items-center gap-2">{acoes}</div>}
         </header>
       )}
-      <div className={semPadding ? '' : 'p-5'}>{children}</div>
+      <div className={semPadding ? '' : 'p-5 sm:p-6'}>{children}</div>
     </section>
   );
 }
 
 /** Card de indicador numérico do dashboard */
-export function StatCard({ titulo, valor, icone: Icone, cor = 'brand', descricao }) {
+export function StatCard({ titulo, valor, icone: Icone, cor = 'brand', descricao, destaque = false }) {
   const cores = {
     brand: 'bg-brand-50 text-brand-600',
-    green: 'bg-emerald-50 text-emerald-600',
-    amber: 'bg-amber-50 text-amber-600',
-    sky: 'bg-sky-50 text-sky-600',
+    green: 'bg-brand-50 text-brand-600',
+    amber: 'bg-alpine-warn-soft text-alpine-warn',
+    sky: 'bg-alpine-info-soft text-alpine-info',
   };
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-slate-500">{titulo}</p>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{valor}</p>
+
+  if (destaque) {
+    return (
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-brand-600 bg-brand-600 p-5 text-white">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-semibold text-brand-100 sm:text-sm">{titulo}</p>
+          {Icone && (
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-white/15 text-white">
+              <Icone size={18} />
+            </div>
+          )}
         </div>
+        <div>
+          <p className="font-mono text-3xl font-bold tracking-tight text-white">{valor}</p>
+          {descricao && <p className="mt-1.5 text-xs font-medium text-brand-100">{descricao}</p>}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-white p-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs font-semibold text-ink-muted sm:text-sm">{titulo}</p>
         {Icone && (
-          <div className={`flex h-11 w-11 items-center justify-center rounded-lg ${cores[cor]}`}>
-            <Icone size={22} />
+          <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${cores[cor] || cores.brand}`}>
+            <Icone size={18} />
           </div>
         )}
       </div>
-      {descricao && <p className="mt-3 text-xs text-slate-500">{descricao}</p>}
+      <div>
+        <p className="font-mono text-3xl font-bold tracking-tight text-ink">{valor}</p>
+        {descricao && <p className="mt-1.5 text-xs font-medium text-ink-subtle">{descricao}</p>}
+      </div>
     </div>
   );
 }

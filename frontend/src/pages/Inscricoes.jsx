@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Plus, X } from 'lucide-react';
+import { Check, Plus, ScanQrCode, X } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -72,8 +72,8 @@ export default function Inscricoes() {
       titulo: 'Participante',
       render: (i) => (
         <div className="min-w-0">
-          <p className="truncate font-medium text-slate-900">{i.participante?.nome || '(removido)'}</p>
-          <p className="truncate text-xs text-slate-500">{i.participante?.email}</p>
+          <p className="truncate font-semibold text-ink">{i.participante?.nome || '(removido)'}</p>
+          <p className="truncate font-mono text-[11px] text-ink-subtle">{i.participante?.email}</p>
         </div>
       ),
     },
@@ -83,23 +83,28 @@ export default function Inscricoes() {
       render: (i) =>
         i.evento ? (
           <div className="min-w-0">
-            <Link to={`/painel/eventos/${i.evento._id}`} className="font-medium text-slate-800 hover:text-brand-600">
+            <Link to={`/painel/eventos/${i.evento._id}`} className="font-semibold text-ink transition-colors hover:text-brand-600">
               {i.evento.titulo}
             </Link>
-            <p className="text-xs text-slate-500">{formatarDataHora(i.evento.data)}</p>
+            <p className="font-mono text-[11px] text-ink-subtle">{formatarDataHora(i.evento.data)}</p>
           </div>
         ) : (
           '(removido)'
         ),
     },
-    { chave: 'dataInscricao', titulo: 'Inscrição', className: 'hidden md:table-cell whitespace-nowrap', render: (i) => formatarDataHora(i.dataInscricao) },
+    {
+      chave: 'dataInscricao',
+      titulo: 'Inscrição',
+      className: 'hidden md:table-cell whitespace-nowrap font-mono text-xs',
+      render: (i) => formatarDataHora(i.dataInscricao),
+    },
     {
       chave: 'status',
       titulo: 'Situação',
       render: (i) => (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1.5">
           <Badge cor={COR_STATUS[i.status]}>{STATUS_INSCRICAO[i.status]}</Badge>
-          {i.status === 'confirmada' && <Badge cor={i.presenca ? 'sky' : 'slate'}>{i.presenca ? 'Presente' : 'Sem presença'}</Badge>}
+          {i.status === 'confirmada' && <Badge cor={i.presenca ? 'sky' : 'slate'}>{i.presenca ? 'Presente' : 'Pendente'}</Badge>}
         </div>
       ),
     },
@@ -119,19 +124,21 @@ export default function Inscricoes() {
                 acao(i._id, () => inscricoesService.presenca(i._id, !i.presenca), i.presenca ? 'Presença removida' : 'Presença registrada')
               }
             >
-              <span className="hidden sm:inline">{i.presenca ? 'Remover presença' : 'Presença'}</span>
+              <span className="hidden sm:inline">{i.presenca ? 'Remover' : 'Presença'}</span>
             </Button>
             <Button
               tamanho="sm"
               variante="fantasma"
-              className="text-red-600 hover:bg-red-50 hover:text-red-700"
+              className="text-alpine-danger hover:bg-alpine-danger-soft hover:text-alpine-danger"
               disabled={processando === i._id}
               onClick={() => cancelar(i)}
             >
               Cancelar
             </Button>
           </div>
-        ) : null,
+        ) : (
+          <span className="font-mono text-xs text-ink-subtle">—</span>
+        ),
     },
   ];
 
@@ -140,19 +147,28 @@ export default function Inscricoes() {
   return (
     <>
       <PageHeader
+        eyebrow={dados ? `Controle · ${String(dados.total).padStart(2, '0')} Registros` : 'Controle de Inscrições'}
         titulo="Inscrições"
-        descricao={isAdmin ? 'Inscrições de todos os eventos' : 'Inscrições nos eventos que você organiza'}
+        descricao={isAdmin ? 'Inscrições de todos os eventos da plataforma.' : 'Inscrições nos eventos que você organiza — confirme presenças ou libere vagas.'}
         acoes={
-          isAdmin && (
-            <Button icone={Plus} onClick={() => setNovaAberta(true)}>
-              Nova inscrição
-            </Button>
-          )
+          <>
+            <Link
+              to="/painel/check-in"
+              className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-line-strong bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface"
+            >
+              <ScanQrCode size={16} /> Abrir Check-in QR
+            </Link>
+            {isAdmin && (
+              <Button icone={Plus} onClick={() => setNovaAberta(true)}>
+                Nova inscrição
+              </Button>
+            )}
+          </>
         }
       />
 
       <Card semPadding>
-        <div className="grid gap-3 border-b border-slate-100 p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 border-b border-line p-4 sm:grid-cols-2 lg:grid-cols-4">
           <Select
             placeholder="Todos os eventos"
             value={evento}
@@ -191,7 +207,7 @@ export default function Inscricoes() {
         />
 
         {dados && dados.total > 0 && (
-          <div className="border-t border-slate-100 p-4">
+          <div className="border-t border-line p-4">
             <Pagination {...dados} aoMudar={setPage} />
           </div>
         )}

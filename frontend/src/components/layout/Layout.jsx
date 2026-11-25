@@ -26,22 +26,23 @@ function Navegacao({ aoNavegar }) {
           end={end}
           onClick={aoNavegar}
           className={({ isActive }) =>
-            `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            `flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm transition-colors ${
+              isActive ? 'bg-brand-50 font-semibold text-brand-600' : 'font-medium text-ink-muted hover:bg-surface hover:text-ink'
             }`
           }
         >
-          <Icone size={18} />
+          <Icone size={18} className="shrink-0" />
           {label}
         </NavLink>
       ))}
+      <div className="my-2 h-px bg-line" />
       <Link
         to="/"
         onClick={aoNavegar}
-        className="mt-2 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+        className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[13px] font-medium text-ink-subtle transition-colors hover:bg-surface hover:text-ink"
       >
-        <ExternalLink size={18} />
-        Voltar ao site
+        <ExternalLink size={16} className="shrink-0" />
+        Voltar ao site público
       </Link>
     </nav>
   );
@@ -52,81 +53,91 @@ function UsuarioAtual() {
   const { usuario, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-2.5">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+    <div className="flex items-center gap-2.5 rounded-[10px] border border-line bg-surface p-2.5">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
         {iniciais(usuario?.nome)}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-slate-800">{usuario?.nome}</p>
-        <p className="truncate text-xs text-slate-500">{isAdmin ? 'Administrador' : 'Organizador'}</p>
+        <p className="truncate text-[13px] font-bold text-ink">{usuario?.nome}</p>
+        <p className="truncate text-[11px] font-medium text-ink-muted">{isAdmin ? 'Super Admin' : 'Organizador'}</p>
       </div>
       <button
         onClick={() => {
           logout();
           navigate('/');
         }}
-        className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+        className="cursor-pointer rounded-lg p-1.5 text-ink-subtle transition-colors hover:bg-white hover:text-ink"
         title="Sair"
         aria-label="Sair"
       >
-        <LogOut size={18} />
+        <LogOut size={16} />
       </button>
     </div>
   );
 }
 
-/** Painel do organizador: sidebar fixa no desktop e menu deslizante no celular */
+/** Painel do organizador Alpine: sidebar fixa no desktop e drawer deslizante no celular */
 export default function Layout() {
   const [menuAberto, setMenuAberto] = useState(false);
   const { pathname } = useLocation();
   const { isAdmin } = useAuth();
-  const subtitulo = isAdmin ? 'Painel administrativo' : 'Painel do organizador';
+  const subtitulo = isAdmin ? 'Painel Administrativo' : 'Painel Organizador';
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-surface">
       {/* Sidebar desktop */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white px-4 py-5 lg:flex">
-        <Link to="/" className="mb-8 px-2">
+      <aside className="fixed inset-y-0 left-0 hidden w-[268px] flex-col border-r border-line bg-white px-4 py-6 lg:flex">
+        <Link to="/" className="mb-7 px-2">
           <Logo subtitulo={subtitulo} />
         </Link>
         <Navegacao />
-        <div className="mt-auto">
+        <div className="mt-auto pt-4">
           <UsuarioAtual />
         </div>
       </aside>
 
       {/* Topbar celular */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
-        <Logo subtitulo={subtitulo} />
-        <button onClick={() => setMenuAberto(true)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100" aria-label="Abrir menu">
-          <Menu size={22} />
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-white/95 px-4 backdrop-blur lg:hidden">
+        <Link to="/">
+          <Logo subtitulo={subtitulo} />
+        </Link>
+        <button
+          onClick={() => setMenuAberto(true)}
+          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-white text-ink hover:bg-surface"
+          aria-label="Abrir menu"
+        >
+          <Menu size={20} />
         </button>
       </header>
 
       {/* Menu deslizante celular */}
       {menuAberto && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/40" onClick={() => setMenuAberto(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-72 flex-col bg-white px-4 py-5 shadow-xl">
-            <div className="mb-8 flex items-center justify-between px-2">
+          <div className="absolute inset-0 bg-ink/55 backdrop-blur-[1px]" onClick={() => setMenuAberto(false)} />
+          <div className="absolute inset-y-0 left-0 flex w-72 flex-col border-r border-line bg-white px-4 py-6">
+            <div className="mb-7 flex items-center justify-between px-2">
               <Logo subtitulo={subtitulo} />
-              <button onClick={() => setMenuAberto(false)} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Fechar menu">
-                <X size={20} />
+              <button
+                onClick={() => setMenuAberto(false)}
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-ink-muted hover:bg-surface hover:text-ink"
+                aria-label="Fechar menu"
+              >
+                <X size={18} />
               </button>
             </div>
             <Navegacao aoNavegar={() => setMenuAberto(false)} />
-            <div className="mt-auto">
+            <div className="mt-auto pt-4">
               <UsuarioAtual />
             </div>
           </div>
         </div>
       )}
 
-      <main className="px-4 py-6 sm:px-6 lg:ml-64 lg:px-8 lg:py-8">
+      <main className="px-4 py-6 sm:px-6 lg:ml-[268px] lg:px-10 lg:py-9">
         <div className="mx-auto max-w-7xl">
           <Outlet />
         </div>

@@ -40,12 +40,14 @@ function RedirecionarAdmin() {
 export default function App() {
   return (
     <Routes>
+      {/* Autenticação em tela dividida (full-bleed) */}
+      <Route path="login" element={pagina(Login)} />
+      <Route path="cadastro" element={pagina(Cadastro)} />
+
       {/* Site público + área do participante */}
       <Route element={<LayoutPublico />}>
         <Route index element={pagina(Catalogo)} />
         <Route path="eventos/:id" element={pagina(EventoPublico)} />
-        <Route path="login" element={pagina(Login)} />
-        <Route path="cadastro" element={pagina(Cadastro)} />
         <Route path="minhas-inscricoes" element={doParticipante(MinhasInscricoes)} />
         <Route path="perfil" element={doParticipante(Perfil)} />
         <Route path="*" element={pagina(NaoEncontrada)} />

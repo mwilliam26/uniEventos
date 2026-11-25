@@ -9,12 +9,6 @@ import { formatarDataHora } from '../utils/formatacao';
 import { toastErro, toastSucesso } from '../utils/notificacoes';
 import { Search } from 'lucide-react';
 
-/**
- * Inscreve um participante em um evento.
- * Se "evento" for informado, o evento fica fixo; senão o usuário escolhe.
- * As regras (vagas, duplicidade, evento indisponível) são validadas pela API
- * e exibidas em toast.
- */
 export default function InscreverModal({ aberto, evento, aoFechar, aoInscrever }) {
   const [participantes, setParticipantes] = useState([]);
   const [eventos, setEventos] = useState([]);
@@ -72,6 +66,7 @@ export default function InscreverModal({ aberto, evento, aoFechar, aoInscrever }
     <Modal
       aberto={aberto}
       aoFechar={aoFechar}
+      eyebrow="Inscrição Manual"
       titulo={evento ? `Inscrever em "${evento.titulo}"` : 'Nova inscrição'}
       rodape={
         <>
@@ -110,18 +105,18 @@ export default function InscreverModal({ aberto, evento, aoFechar, aoInscrever }
             onChange={(e) => setBusca(e.target.value)}
           />
           <div
-            className={`mt-2 max-h-60 overflow-y-auto rounded-lg border ${erros.participante ? 'border-red-400' : 'border-slate-200'}`}
+            className={`mt-2 max-h-60 overflow-y-auto rounded-[10px] border ${erros.participante ? 'border-alpine-danger' : 'border-line'}`}
             role="listbox"
             aria-label="Participantes"
           >
             {filtrados.length === 0 ? (
-              <p className="p-4 text-center text-sm text-slate-500">Nenhum participante encontrado.</p>
+              <p className="p-4 text-center text-sm text-ink-muted">Nenhum participante encontrado.</p>
             ) : (
               filtrados.map((p) => (
                 <label
                   key={p._id}
-                  className={`flex cursor-pointer items-center gap-3 border-b border-slate-100 px-3 py-2 last:border-0 ${
-                    participanteId === p._id ? 'bg-brand-50' : 'hover:bg-slate-50'
+                  className={`flex cursor-pointer items-center gap-3 border-b border-line px-3.5 py-2.5 last:border-0 ${
+                    participanteId === p._id ? 'bg-brand-50' : 'hover:bg-surface'
                   }`}
                 >
                   <input
@@ -135,8 +130,8 @@ export default function InscreverModal({ aberto, evento, aoFechar, aoInscrever }
                     }}
                   />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-slate-800">{p.nome}</span>
-                    <span className="block truncate text-xs text-slate-500">
+                    <span className="block truncate text-sm font-semibold text-ink">{p.nome}</span>
+                    <span className="block truncate font-mono text-[11px] text-ink-subtle">
                       {p.email}
                       {p.curso && ` · ${p.curso}`}
                     </span>
@@ -145,7 +140,7 @@ export default function InscreverModal({ aberto, evento, aoFechar, aoInscrever }
               ))
             )}
           </div>
-          {erros.participante && <p className="mt-1 text-xs text-red-600">{erros.participante}</p>}
+          {erros.participante && <p className="mt-1 text-xs font-medium text-alpine-danger">{erros.participante}</p>}
         </div>
       </form>
     </Modal>

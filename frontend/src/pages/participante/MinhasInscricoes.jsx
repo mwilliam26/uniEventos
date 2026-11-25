@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, CheckCircle2, MapPin, QrCode, Ticket } from 'lucide-react';
+import { CheckCircle2, MapPin, QrCode, Ticket } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
@@ -12,8 +12,9 @@ import { useApi } from '../../hooks/useApi';
 import { useAuth } from '../../hooks/useAuth';
 import { useConfirm } from '../../hooks/useConfirm';
 import { meService } from '../../services/meService';
+import { formatarCodigo } from '../../utils/codigo';
 import { COR_STATUS, STATUS_EVENTO, STATUS_INSCRICAO } from '../../utils/constantes';
-import { formatarDataHora, formatarDataLonga } from '../../utils/formatacao';
+import { formatarDataHora } from '../../utils/formatacao';
 import { toastErro, toastSucesso } from '../../utils/notificacoes';
 
 const ABAS = [
@@ -21,6 +22,27 @@ const ABAS = [
   ['cancelada', 'Canceladas'],
   ['', 'Todas'],
 ];
+
+const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+
+function BlocoData({ data, encerrado }) {
+  const d = data ? new Date(data) : null;
+  if (!d || Number.isNaN(d.getTime())) return null;
+  const mes = MESES[d.getMonth()];
+  const dia = String(d.getDate()).padStart(2, '0');
+  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return (
+    <div
+      className={`flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-[10px] border font-mono ${
+        encerrado ? 'border-line bg-surface' : 'border-brand-200 bg-brand-50'
+      }`}
+    >
+      <span className={`text-[10px] font-bold tracking-[0.08em] ${encerrado ? 'text-ink-subtle' : 'text-brand-600'}`}>{mes}</span>
+      <span className={`text-2xl leading-7 font-bold ${encerrado ? 'text-ink-muted' : 'text-ink'}`}>{dia}</span>
+      <span className="text-[11px] font-medium text-ink-muted">{hora}</span>
+    </div>
+  );
+}
 
 export default function MinhasInscricoes() {
   const confirmar = useConfirm();
@@ -55,33 +77,43 @@ export default function MinhasInscricoes() {
 
   return (
     <>
-      <PageHeader titulo="Minhas inscrições" descricao="Acompanhe os eventos em que você está inscrito(a)" />
-
-      <div className="mb-5 inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-sm shadow-sm" role="tablist">
-        {ABAS.map(([valor, rotulo]) => (
-          <button
-            key={rotulo}
-            role="tab"
-            aria-selected={status === valor}
-            onClick={() => setStatus(valor)}
-            className={`rounded-md px-4 py-1.5 font-medium transition-colors ${status === valor ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
-          >
-            {rotulo}
-          </button>
-        ))}
-      </div>
+      <PageHeader
+        eyebrow="Área do Participante"
+        titulo="Minhas inscrições"
+        descricao="Acompanhe os eventos em que você está inscrito(a), baixe seus ingressos QR e acompanhe presenças."
+        acoes={
+          <div className="inline-flex w-full rounded-[10px] border border-line bg-white p-1 text-sm sm:w-auto" role="tablist">
+            {ABAS.map(([valor, rotulo]) => (
+              <button
+                key={rotulo}
+                role="tab"
+                aria-selected={status === valor}
+                onClick={() => setStatus(valor)}
+                className={`flex-1 cursor-pointer rounded-md px-3.5 py-1.5 text-[13px] font-semibold transition-colors sm:flex-none ${
+                  status === valor ? 'bg-ink text-white' : 'text-ink-muted hover:bg-surface hover:text-ink'
+                }`}
+              >
+                {rotulo}
+              </button>
+            ))}
+          </div>
+        }
+      />
 
       {carregando && !dados ? (
         <Carregando texto="Carregando suas inscrições..." />
       ) : !dados?.dados.length ? (
-        <div className="rounded-xl border border-slate-200 bg-white">
+        <div className="rounded-2xl border border-line bg-white">
           <EmptyState
             icone={Ticket}
             titulo={status === 'cancelada' ? 'Nenhuma inscrição cancelada' : 'Você ainda não tem inscrições'}
             descricao={status === 'cancelada' ? undefined : 'Explore os eventos disponíveis e garanta sua vaga.'}
             acao={
               status !== 'cancelada' && (
-                <Link to="/" className="inline-flex h-10 items-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-brand-700">
+                <Link
+                  to="/"
+                  className="inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+                >
                   Ver eventos
                 </Link>
               )
@@ -90,53 +122,68 @@ export default function MinhasInscricoes() {
         </div>
       ) : (
         <>
-          <ul className={`space-y-3 ${carregando ? 'opacity-60' : ''}`}>
+          <ul className={`space-y-4 ${carregando ? 'opacity-60' : ''}`}>
             {dados.dados.map((i) => {
               const ev = i.evento;
               const futuro = ev && new Date(ev.data) > new Date();
+              const encerrado = !futuro || ev?.status !== 'aberto';
               return (
-                <li key={i._id} className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-2 flex flex-wrap gap-2">
-                      <Badge cor={COR_STATUS[i.status]}>{STATUS_INSCRICAO[i.status]}</Badge>
-                      {ev && ev.status !== 'aberto' && <Badge cor={COR_STATUS[ev.status]}>Evento {STATUS_EVENTO[ev.status].toLowerCase()}</Badge>}
-                      {i.status === 'confirmada' && i.presenca && (
-                        <Badge cor="sky">
-                          <CheckCircle2 size={12} className="mr-1" /> Presença confirmada
-                        </Badge>
+                <li
+                  key={i._id}
+                  className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-5 transition-colors hover:border-line-strong sm:flex-row sm:items-center sm:px-7 sm:py-6"
+                >
+                  <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center sm:gap-5">
+                    {ev && <BlocoData data={ev.data} encerrado={encerrado} />}
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-2 flex flex-wrap items-center gap-2">
+                        <Badge cor={COR_STATUS[i.status]}>{STATUS_INSCRICAO[i.status]}</Badge>
+                        {i.status === 'confirmada' && i.presenca && (
+                          <Badge cor="sky">
+                            <CheckCircle2 size={12} className="mr-1" /> Presença confirmada
+                          </Badge>
+                        )}
+                        {ev && ev.status !== 'aberto' && <Badge cor={COR_STATUS[ev.status]}>Evento {STATUS_EVENTO[ev.status].toLowerCase()}</Badge>}
+                        {i.codigo && <span className="font-mono text-[11px] font-medium text-ink-subtle">CÓDIGO: {formatarCodigo(i.codigo)}</span>}
+                      </div>
+
+                      {ev ? (
+                        <Link to={`/eventos/${ev._id}`} className="text-lg font-bold tracking-[-0.02em] text-ink transition-colors hover:text-brand-600">
+                          {ev.titulo}
+                        </Link>
+                      ) : (
+                        <p className="font-semibold text-ink-muted">(evento removido)</p>
                       )}
-                    </div>
-                    {ev ? (
-                      <Link to={`/eventos/${ev._id}`} className="text-base font-semibold text-slate-900 hover:text-brand-600">
-                        {ev.titulo}
-                      </Link>
-                    ) : (
-                      <p className="font-semibold text-slate-500">(evento removido)</p>
-                    )}
-                    {ev && (
-                      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
-                        <span className="flex items-center gap-1.5 first-letter:uppercase">
-                          <CalendarDays size={14} /> {formatarDataLonga(ev.data)}
-                        </span>
-                        {ev.local && (
-                          <span className="flex items-center gap-1.5">
-                            <MapPin size={14} /> {ev.local}
+
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-muted">
+                        {ev?.local && (
+                          <span className="flex items-center gap-1.5 font-medium">
+                            <MapPin size={14} className="shrink-0 text-ink-subtle" /> {ev.local}
                           </span>
                         )}
+                        <span className="text-xs text-ink-subtle">
+                          {i.presenca && i.dataPresenca
+                            ? `Check-in validado em ${formatarDataHora(i.dataPresenca)}`
+                            : `Inscrição em ${formatarDataHora(i.dataInscricao)}`}
+                        </span>
                       </div>
-                    )}
-                    <p className="mt-1 text-xs text-slate-400">Inscrição em {formatarDataHora(i.dataInscricao)}</p>
+                    </div>
                   </div>
+
                   {i.status === 'confirmada' && (
-                    <div className="flex flex-col gap-2 sm:items-end">
-                      <Button icone={QrCode} onClick={() => setQrAberto(i)}>
-                        QR code
+                    <div className="flex flex-col gap-2 border-t border-line pt-4 sm:w-48 sm:shrink-0 sm:items-end sm:border-0 sm:pt-0">
+                      <Button
+                        variante={encerrado ? 'secundario' : 'primario'}
+                        icone={QrCode}
+                        onClick={() => setQrAberto(i)}
+                        className="w-full sm:w-44"
+                      >
+                        {encerrado ? 'Ver comprovante' : 'Ver QR code'}
                       </Button>
                       {futuro && (
                         <Button
                           variante="fantasma"
                           tamanho="sm"
-                          className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                          className="w-full text-alpine-danger hover:bg-alpine-danger-soft hover:text-alpine-danger sm:w-auto"
                           carregando={processando === i._id}
                           onClick={() => cancelar(i)}
                         >

@@ -4,15 +4,20 @@ import EmptyState from '../components/ui/EmptyState';
 
 export default function NaoEncontrada() {
   return (
-    <EmptyState
-      icone={Compass}
-      titulo="Página não encontrada"
-      descricao="O endereço acessado não existe."
-      acao={
-        <Link to="/" className="text-sm font-medium text-brand-600 hover:text-brand-700">
-          Ir para o dashboard
-        </Link>
-      }
-    />
+    <div className="mx-auto max-w-lg rounded-2xl border border-line bg-white">
+      <EmptyState
+        icone={Compass}
+        titulo="Página não encontrada"
+        descricao="O endereço acessado não existe ou foi movido."
+        acao={
+          <Link
+            to="/"
+            className="inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+          >
+            Voltar ao início
+          </Link>
+        }
+      />
+    </div>
   );
 }

@@ -2,7 +2,7 @@ import { Carregando } from './Spinner';
 import EmptyState from './EmptyState';
 
 /**
- * Tabela genérica.
+ * Tabela genérica Alpine.
  * colunas: [{ chave, titulo, render?(item), className? }]
  */
 export default function Table({ colunas, dados = [], carregando, vazio = 'Nenhum registro encontrado', chave = '_id' }) {
@@ -11,25 +11,25 @@ export default function Table({ colunas, dados = [], carregando, vazio = 'Nenhum
 
   return (
     <div className={`overflow-x-auto transition-opacity ${carregando ? 'opacity-60' : ''}`}>
-      <table className="min-w-full divide-y divide-slate-200 text-sm">
-        <thead className="bg-slate-50">
+      <table className="min-w-full divide-y divide-line text-sm">
+        <thead className="bg-surface">
           <tr>
             {colunas.map((c) => (
               <th
                 key={c.chave}
                 scope="col"
-                className={`px-4 py-3 text-left text-xs font-semibold tracking-wide whitespace-nowrap text-slate-500 uppercase ${c.className || ''}`}
+                className={`px-5 py-3 text-left font-mono text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap text-ink-subtle uppercase ${c.className || ''}`}
               >
                 {c.titulo}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 bg-white">
+        <tbody className="divide-y divide-line bg-white">
           {dados.map((item) => (
-            <tr key={item[chave]} className="hover:bg-slate-50/70">
+            <tr key={item[chave]} className="transition-colors hover:bg-surface/70">
               {colunas.map((c) => (
-                <td key={c.chave} className={`px-4 py-3 align-middle text-slate-700 ${c.className || ''}`}>
+                <td key={c.chave} className={`px-5 py-3.5 align-middle text-ink-muted ${c.className || ''}`}>
                   {c.render ? c.render(item) : (item[c.chave] ?? '—')}
                 </td>
               ))}

@@ -47,11 +47,11 @@ export function ConfirmProvider({ children }) {
       >
         <div className="flex gap-3">
           {opcoes?.perigo && (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-alpine-danger-soft text-alpine-danger">
               <AlertTriangle size={20} />
             </div>
           )}
-          <p className="text-sm text-slate-600">{opcoes?.mensagem}</p>
+          <p className="text-sm leading-relaxed text-ink-muted">{opcoes?.mensagem}</p>
         </div>
       </Modal>
     </ConfirmContext.Provider>

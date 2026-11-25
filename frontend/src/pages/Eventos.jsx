@@ -142,6 +142,8 @@ export default function Eventos() {
     try {
       await eventosService.remover(evento._id);
       toastSucesso('Evento excluído');
+      // Atualiza quantos eventos a pessoa organiza: sem nenhum, ela deixa de ter painel
+      await recarregarUsuario();
       if (dados?.dados.length === 1 && page > 1) setPage(page - 1);
       else recarregar();
     } catch (err) {

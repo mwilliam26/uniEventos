@@ -32,7 +32,7 @@ export default function EventoDetalhe() {
   const { id } = useParams();
   const navigate = useNavigate();
   const confirmar = useConfirm();
-  const { isAdmin } = useAuth();
+  const { isAdmin, recarregarUsuario } = useAuth();
   const [filtroStatus, setFiltroStatus] = useState('confirmada');
   const [editando, setEditando] = useState(false);
   const [inscrevendo, setInscrevendo] = useState(false);
@@ -85,6 +85,7 @@ export default function EventoDetalhe() {
     try {
       await eventosService.remover(id);
       toastSucesso('Evento excluído');
+      await recarregarUsuario(); // sem nenhum evento, o painel deixa de aparecer
       navigate('/painel/eventos');
     } catch (err) {
       toastErro(err);

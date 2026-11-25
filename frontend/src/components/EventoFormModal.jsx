@@ -29,20 +29,23 @@ function valoresDe(evento) {
   };
 }
 
-/** Modal de criação/edição de evento. "evento" nulo = criação. */
-export default function EventoFormModal({ aberto, evento, aoFechar, aoSalvar }) {
+/**
+ * Formulário de criação/edição de evento. "evento" nulo = criação.
+ * embutido = true: mostra o formulário na própria página (ex.: /criar-evento), sem modal.
+ */
+export default function EventoFormModal({ aberto, evento, aoFechar, aoSalvar, embutido = false }) {
   const editando = !!evento?._id;
   const { valores, setValores, campo, alterar, enviar, enviando } = useFormulario(valoresDe(evento), REGRAS);
   const [palestrantes, setPalestrantes] = useState([]);
 
   useEffect(() => {
-    if (!aberto) return;
+    if (!aberto && !embutido) return;
     setValores(valoresDe(evento));
     palestrantesService
       .listar({ limit: 100, sort: 'nome' })
       .then((r) => setPalestrantes(r.dados))
       .catch(toastErro);
-  }, [aberto, evento, setValores]);
+  }, [aberto, embutido, evento, setValores]);
 
   const alternarPalestrante = (id) =>
     alterar('palestrantes', valores.palestrantes.includes(id) ? valores.palestrantes.filter((p) => p !== id) : [...valores.palestrantes, id]);
@@ -68,24 +71,18 @@ export default function EventoFormModal({ aberto, evento, aoFechar, aoSalvar }) 
     }
   });
 
-  return (
-    <Modal
-      aberto={aberto}
-      aoFechar={aoFechar}
-      eyebrow="Publicação no Catálogo"
-      titulo={editando ? 'Editar evento acadêmico' : 'Novo evento acadêmico'}
-      tamanho="lg"
-      rodape={
-        <>
-          <Button variante="secundario" onClick={aoFechar}>
-            Cancelar
-          </Button>
-          <Button type="submit" form="form-evento" carregando={enviando}>
-            {editando ? 'Salvar alterações' : 'Criar evento'}
-          </Button>
-        </>
-      }
-    >
+  const botoes = (
+    <>
+      <Button variante="secundario" onClick={aoFechar}>
+        Cancelar
+      </Button>
+      <Button type="submit" form="form-evento" carregando={enviando}>
+        {editando ? 'Salvar alterações' : 'Criar evento'}
+      </Button>
+    </>
+  );
+
+  const formulario = (
       <form id="form-evento" onSubmit={(e) => salvar(e).catch(() => {})} className="grid gap-4 sm:grid-cols-2" noValidate>
         <Input label="Título" obrigatorio className="sm:col-span-2" placeholder="Ex.: Workshop de Docker" {...campo('titulo')} />
         <Textarea label="Descrição" className="sm:col-span-2" placeholder="Sobre o que é o evento?" {...campo('descricao')} />
@@ -98,7 +95,11 @@ export default function EventoFormModal({ aberto, evento, aoFechar, aoSalvar }) 
         <fieldset className="sm:col-span-2">
           <legend className="mb-2 text-[13px] font-semibold text-ink">Palestrantes vinculados</legend>
           {palestrantes.length === 0 ? (
-            <p className="rounded-[10px] border border-line bg-surface p-3 text-sm text-ink-muted">Nenhum palestrante cadastrado.</p>
+            <p className="rounded-[10px] border border-line bg-surface p-3 text-sm text-ink-muted">
+              {embutido
+                ? 'Você ainda não tem palestrantes. Depois de criar o evento, cadastre-os no seu painel e vincule ao evento.'
+                : 'Nenhum palestrante cadastrado.'}
+            </p>
           ) : (
             <div className="grid max-h-48 gap-2 overflow-y-auto rounded-[10px] border border-line bg-surface p-3 sm:grid-cols-2">
               {palestrantes.map((p) => {
@@ -127,6 +128,27 @@ export default function EventoFormModal({ aberto, evento, aoFechar, aoSalvar }) 
           )}
         </fieldset>
       </form>
+  );
+
+  if (embutido) {
+    return (
+      <div className="rounded-2xl border border-line bg-white p-5 sm:p-7">
+        {formulario}
+        <div className="mt-6 flex flex-col-reverse gap-2.5 border-t border-line pt-5 sm:flex-row sm:justify-end">{botoes}</div>
+      </div>
+    );
+  }
+
+  return (
+    <Modal
+      aberto={aberto}
+      aoFechar={aoFechar}
+      eyebrow="Publicação no Catálogo"
+      titulo={editando ? 'Editar evento acadêmico' : 'Novo evento acadêmico'}
+      tamanho="lg"
+      rodape={botoes}
+    >
+      {formulario}
     </Modal>
   );
 }

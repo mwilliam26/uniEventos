@@ -19,11 +19,15 @@ function linksPara(usuario) {
   return links;
 }
 
-/** Abre o painel já com o formulário de novo evento (visitante passa pelo login antes) */
+/**
+ * Quem já organiza cria direto no painel; quem ainda não organiza (ou visitante,
+ * que passa pelo login antes) vai para a página do primeiro evento.
+ */
 function BotaoCriarEvento({ className = '' }) {
+  const { isOrganizador } = useAuth();
   return (
     <Link
-      to="/painel/eventos?novo=1"
+      to={isOrganizador ? '/painel/eventos?novo=1' : '/criar-evento'}
       className={`inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-brand-600 px-4 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-brand-700 ${className}`}
     >
       <CalendarPlus size={16} /> Criar evento

@@ -11,6 +11,7 @@ const Catalogo = lazy(() => import('./pages/participante/Catalogo'));
 const EventoPublico = lazy(() => import('./pages/participante/EventoPublico'));
 const MinhasInscricoes = lazy(() => import('./pages/participante/MinhasInscricoes'));
 const Perfil = lazy(() => import('./pages/participante/Perfil'));
+const CriarEvento = lazy(() => import('./pages/participante/CriarEvento'));
 const Login = lazy(() => import('./pages/auth/Login'));
 const Cadastro = lazy(() => import('./pages/auth/Cadastro'));
 // Painel do organizador
@@ -50,14 +51,16 @@ export default function App() {
         <Route path="eventos/:id" element={pagina(EventoPublico)} />
         <Route path="minhas-inscricoes" element={doParticipante(MinhasInscricoes)} />
         <Route path="perfil" element={doParticipante(Perfil)} />
+        {/* Primeiro evento de um usuário comum (depois disso ele ganha o painel) */}
+        <Route path="criar-evento" element={<RotaProtegida>{pagina(CriarEvento)}</RotaProtegida>} />
         <Route path="*" element={pagina(NaoEncontrada)} />
       </Route>
 
-      {/* Painel do organizador: qualquer usuário logado (cada um vê só os próprios eventos) */}
+      {/* Painel do organizador: só para quem organiza algum evento (ou admin); cada um vê só os próprios eventos */}
       <Route
         path="painel"
         element={
-          <RotaProtegida>
+          <RotaProtegida organizador>
             <Layout />
           </RotaProtegida>
         }

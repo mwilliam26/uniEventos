@@ -184,16 +184,18 @@ VITE_API_URL=http://localhost:3000/api
 | `/login` e `/cadastro` | Visitantes | Entrar e criar conta (uma conta serve para participar **e** organizar) |
 | `/minhas-inscricoes` | Participante | Inscrições do participante, **QR code** de cada inscrição, presença e cancelamento |
 | `/perfil` | Participante | Editar nome, curso e telefone |
-| `/painel/*` | Qualquer usuário logado | **Painel do organizador**: só os eventos que a pessoa organiza (telas abaixo) |
+| `/criar-evento` | Usuário logado que ainda não organiza eventos | Formulário do **primeiro evento** (sem painel) |
+| `/painel/*` | Quem organiza ao menos um evento (e o super admin) | **Painel do organizador**: só os eventos que a pessoa organiza (telas abaixo) |
 | `/painel/check-in` | Organizador | **Check-in por QR code** dos próprios eventos |
 
 ### Organizadores: qualquer pessoa pode criar eventos
 
-1. Qualquer usuário clica em **Criar evento** (no topo do site). Visitantes passam pelo login/cadastro e voltam direto para o formulário.
-2. Quem cria vira o **organizador** do evento, e aparece **"Meus eventos"** no menu, que leva ao painel.
-3. No painel, cada organizador **só vê e gerencia os próprios eventos**: inscritos, presenças, check-in, palestrantes e relatório. A API garante isso (403 para eventos de outra pessoa).
-4. No site, nos eventos que a pessoa organiza, o botão vira **"Gerenciar evento"**.
-5. O **super admin** (`ADMIN_EMAIL`) é só para manutenção: vê todos os eventos e o cadastro geral de participantes.
+1. Toda conta nova é um **usuário comum**: vê os eventos, se inscreve, tem "Minhas inscrições" e "Meu perfil". **Não tem painel.**
+2. Ao clicar em **Criar evento** (no topo do site), quem ainda não organiza nada vai para `/criar-evento`, uma página só com o formulário. Visitantes passam pelo login/cadastro e voltam direto para ela.
+3. Ao salvar o primeiro evento, a pessoa vira **organizadora desse evento**: aparece **"Meus eventos"** no menu e ela é levada ao painel do evento. Se excluir todos os eventos, o painel deixa de aparecer.
+4. No painel, cada organizador **só vê e gerencia os próprios eventos**: inscritos, presenças, check-in, palestrantes e relatório. A API garante isso (403 para eventos de outra pessoa).
+5. No site, nos eventos que a pessoa organiza, o botão vira **"Gerenciar evento"**.
+6. O **super admin** (`ADMIN_EMAIL`) é só para manutenção: vê todos os eventos e o cadastro geral de participantes.
 
 Visitante que clica em **Inscrever-se** é levado ao login e volta para onde estava. Links antigos `/admin/...` (inclusive QR codes já baixados) redirecionam para `/painel/...`.
 

@@ -1,0 +1,37 @@
+{
+  "clientName": "Thunder Client",
+  "environmentName": "UniEventos Vercel",
+  "dateExported": "2026-11-29T22:27:48.839Z",
+  "version": "1.1",
+  "folder": "",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "https://uni-eventos-pearl.vercel.app"
+    },
+    {
+      "name": "adminEmail",
+      "value": "admin@unieventos.com"
+    },
+    {
+      "name": "adminSenha",
+      "value": "admin123"
+    },
+    {
+      "name": "participanteEmail",
+      "value": "maria.silva@aluno.uni.edu.br"
+    },
+    {
+      "name": "participanteSenha",
+      "value": "123456"
+    },
+    {
+      "name": "organizadorEmail",
+      "value": "roberto.almeida@uni.edu.br"
+    },
+    {
+      "name": "organizadorSenha",
+      "value": "123456"
+    }
+  ]
+}

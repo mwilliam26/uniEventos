@@ -47,6 +47,7 @@ UniEventos/
 │   └── .env.example           # VITE_API_URL
 ├── api/index.js               # Entrada da API como função serverless (Vercel)
 ├── vercel.json                # Configuração do deploy na Vercel
+├── thunder-client/            # Coleção e ambientes do Thunder Client (demo da API)
 ├── requests.http              # Requisições de exemplo (REST Client)
 ├── .env.example
 └── package.json
@@ -259,6 +260,46 @@ O projeto já está pronto para a Vercel em **um único projeto**: o front vira 
 - **Troque a senha do admin** de exemplo antes de divulgar o link: `npm run criar-admin -- admin@unieventos.com UmaSenhaForte` (redefine a senha sem apagar dados). As contas de participante de exemplo do seed também usam senha fraca — rode o seed apenas em ambiente de testes.
 - A primeira requisição depois de um tempo parado pode levar alguns segundos (*cold start* da função + conexão com o banco).
 - Com o site em **https**, a câmera do check-in funciona em qualquer celular.
+
+## 🎬 Demonstração: Thunder Client + logs do servidor e do banco
+
+Para mostrar cada requisição saindo do Thunder Client, chegando no servidor e virando comandos no MongoDB.
+
+**1. Ligue o log do banco** no `.env` da raiz:
+
+```env
+LOG_DB=true
+```
+
+**2. Rode a API no computador** (os logs aparecem no terminal de quem roda a API, não na Vercel):
+
+```bash
+npm run dev        # só a API (demo de back-end)
+npm run dev:all    # API + site em http://localhost:5173 (demo completa)
+```
+
+Cada requisição aparece assim no terminal:
+
+```text
+➜ POST /api/inscricoes
+  🍃 MongoDB participantes.findOne({ _id: ... })
+  🍃 MongoDB eventos.findOne({ _id: ... })
+  🍃 MongoDB inscricoes.countDocuments({ evento: ..., status: 'confirmada' })
+  🍃 MongoDB inscricoes.insertOne({ participante: ..., evento: ..., status: 'confirmada', ... })
+POST /api/inscricoes 201 6.8 ms
+```
+
+**3. Importe no Thunder Client** (extensão do VS Code):
+
+1. **Collections → ☰ → Import** → `thunder-client/thunder-collection_UniEventos.json`
+2. **Env → ☰ → Import** → `thunder-client/thunder-environment_UniEventos-Local.json` (ou o `-Vercel`, para o site publicado)
+3. Selecione o ambiente **UniEventos Local** (sem ambiente selecionado o token não é guardado).
+
+A coleção tem 52 requisições em 10 pastas, na ordem da demonstração: login (o token é guardado sozinho), CRUD das 4 coleções, as regras de negócio (409 de vagas esgotadas, duplicada, evento cancelado, exclusão bloqueada), check-in por QR code, relatório, permissões e erros. Cada requisição confere o status esperado na aba **Tests**. Dá para rodar tudo com **Run All** logo depois de um `npm run seed`; ela apaga no fim o que criou, então pode ser repetida. As senhas no ambiente são as das contas de exemplo do seed. Para regerar a coleção: `node thunder-client/gerar-colecao.js`.
+
+**4. Mostre o dado no banco:** MongoDB Atlas → **Browse Collections** (ou o MongoDB Compass / extensão MongoDB do VS Code) → abra a coleção e atualize depois de cada requisição.
+
+> Com o site da Vercel os logs ficam no painel da Vercel (**Logs**), não no terminal. Para a demo com logs, use `localhost`.
 
 ## 🎨 Guia para quem vai trabalhar no design
 

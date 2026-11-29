@@ -1,0 +1,1700 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "UniEventos API",
+  "collectionId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+  "dateExported": "2026-11-29T22:27:48.839Z",
+  "version": "1.2",
+  "folders": [
+    {
+      "_id": "96feee1d-818d-405f-9871-88c7d0d5e49b",
+      "name": "0. Autenticação",
+      "containerId": "",
+      "created": "2026-11-29T22:27:48.839Z",
+      "sortNum": 10000
+    },
+    {
+      "_id": "97ad1999-ac28-475b-8c7c-b964a5a6ab70",
+      "name": "1. Buscar IDs do seed",
+      "containerId": "",
+      "created": "2026-11-29T22:27:48.839Z",
+      "sortNum": 20000
+    },
+    {
+      "_id": "42c5444b-96ec-40e7-b18c-b66ff9877344",
+      "name": "2. Palestrantes (CRUD)",
+      "containerId": "",
+      "created": "2026-11-29T22:27:48.839Z",
+      "sortNum": 30000
+    },
+    {
+      "_id": "74672faa-c193-4375-a0d4-42a78186884f",
+      "name": "3. Eventos (CRUD + filtros)",
+      "containerId": "",
+      "created": "2026-11-29T22:27:48.839Z",
+      "sortNum": 40000
+    },
+    {
+      "_id": "19a4cea1-b743-4a15-99d2-032bf1aa7564",
+      "name": "4. Participantes (CRUD)",
+      "containerId": "",
+      "created": "2026-11-29T22:27:48.839Z",
+      "sortNum": 50000
+    },
+    {
+      "_id": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "5. Inscrições (CRUD + regras de negócio)",
+      "containerId": "",
+      "created": "2026-11-29T22:27:48.839Z",
+      "sortNum": 60000
+    },
+    {
+      "_id": "8d2ca4b1-5e3e-47d0-b720-20e2d91cf203",
+      "name": "6. Relatório (aggregate)",
+      "containerId": "",
+      "created": "2026-11-29T22:27:48.839Z",
+      "sortNum": 70000
+    },
+    {
+      "_id": "c5d0f759-6a3a-4ca5-a6ad-c666cc389aaf",
+      "name": "7. Permissões (participante e organizador)",
+      "containerId": "",
+      "created": "2026-11-29T22:27:48.839Z",
+      "sortNum": 80000
+    },
+    {
+      "_id": "4655c337-36ca-4374-8907-24473c902725",
+      "name": "8. Validação e erros",
+      "containerId": "",
+      "created": "2026-11-29T22:27:48.839Z",
+      "sortNum": 90000
+    },
+    {
+      "_id": "57c23f11-f5a8-4f80-bcb0-a4e34fdf437b",
+      "name": "9. Limpeza (Delete)",
+      "containerId": "",
+      "created": "2026-11-29T22:27:48.839Z",
+      "sortNum": 100000
+    }
+  ],
+  "requests": [
+    {
+      "_id": "8b5db80e-13cb-4b29-9be5-459cbfd9ac5d",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "96feee1d-818d-405f-9871-88c7d0d5e49b",
+      "name": "Login do admin (guarda o token)",
+      "url": "{{baseUrl}}/api/auth/login",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"senha\": \"{{adminSenha}}\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.token",
+          "action": "setto",
+          "value": "{{tokenAdmin}}"
+        }
+      ]
+    },
+    {
+      "_id": "519079be-da00-4150-b98b-1e2685dcdd01",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "96feee1d-818d-405f-9871-88c7d0d5e49b",
+      "name": "Login da participante Maria",
+      "url": "{{baseUrl}}/api/auth/login",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{participanteEmail}}\",\n  \"senha\": \"{{participanteSenha}}\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.token",
+          "action": "setto",
+          "value": "{{tokenParticipante}}"
+        }
+      ]
+    },
+    {
+      "_id": "1f503323-69c6-4148-8fa4-246a9c85a688",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "96feee1d-818d-405f-9871-88c7d0d5e49b",
+      "name": "Login do organizador Roberto",
+      "url": "{{baseUrl}}/api/auth/login",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{organizadorEmail}}\",\n  \"senha\": \"{{organizadorSenha}}\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.token",
+          "action": "setto",
+          "value": "{{tokenOrganizador}}"
+        }
+      ]
+    },
+    {
+      "_id": "70e8de3f-bb49-4350-8fba-29e0b1e654ab",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "96feee1d-818d-405f-9871-88c7d0d5e49b",
+      "name": "[401] Rota protegida sem token",
+      "url": "{{baseUrl}}/api/participantes",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "616ab527-275f-44e9-8757-4f2d150e02bb",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "97ad1999-ac28-475b-8c7c-b964a5a6ab70",
+      "name": "Evento esgotado (Minicurso de Node.js)",
+      "url": "{{baseUrl}}/api/eventos?busca=Node",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.dados[0]._id",
+          "action": "setto",
+          "value": "{{eventoEsgotadoId}}"
+        }
+      ]
+    },
+    {
+      "_id": "ab8f17c9-b854-467b-9250-5afc100dbf84",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "97ad1999-ac28-475b-8c7c-b964a5a6ab70",
+      "name": "Evento cancelado (Análise de Dados)",
+      "url": "{{baseUrl}}/api/eventos?status=cancelado",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.dados[0]._id",
+          "action": "setto",
+          "value": "{{eventoCanceladoId}}"
+        }
+      ]
+    },
+    {
+      "_id": "6d11b197-f406-46a9-9d8d-9043e8a6bcc4",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "97ad1999-ac28-475b-8c7c-b964a5a6ab70",
+      "name": "Evento de outro organizador (Hackathon, do Pedro)",
+      "url": "{{baseUrl}}/api/eventos?busca=Hackathon",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.dados[0]._id",
+          "action": "setto",
+          "value": "{{eventoHackathonId}}"
+        }
+      ]
+    },
+    {
+      "_id": "8f6642fa-49bb-4b6a-8826-4fed70d9dc54",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "97ad1999-ac28-475b-8c7c-b964a5a6ab70",
+      "name": "Participante sem inscrições (Gabriel)",
+      "url": "{{baseUrl}}/api/participantes?nome=Gabriel",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.dados[0]._id",
+          "action": "setto",
+          "value": "{{participanteLivreId}}"
+        }
+      ]
+    },
+    {
+      "_id": "c52deb65-eda5-49b6-b9d3-c99e4d55721f",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "42c5444b-96ec-40e7-b18c-b66ff9877344",
+      "name": "Create: criar palestrante",
+      "url": "{{baseUrl}}/api/palestrantes",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nome\": \"Helena Prado\",\n  \"email\": \"helena.prado@uni.edu.br\",\n  \"area\": \"Computação em Nuvem\",\n  \"bio\": \"Arquiteta de soluções em nuvem.\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json._id",
+          "action": "setto",
+          "value": "{{palestranteId}}"
+        }
+      ]
+    },
+    {
+      "_id": "ca0aa185-24b1-4a72-afe9-b06771cb5a94",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "42c5444b-96ec-40e7-b18c-b66ff9877344",
+      "name": "Read: listar palestrantes (paginado)",
+      "url": "{{baseUrl}}/api/palestrantes?page=1&limit=5&sort=nome",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "32b9e48f-707e-4b36-826a-bfe2213f674f",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "42c5444b-96ec-40e7-b18c-b66ff9877344",
+      "name": "Read: buscar palestrante por ID",
+      "url": "{{baseUrl}}/api/palestrantes/{{palestranteId}}",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "2ed05fdb-cca2-4cb7-9c1a-5712f29ff952",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "42c5444b-96ec-40e7-b18c-b66ff9877344",
+      "name": "Update: atualizar palestrante",
+      "url": "{{baseUrl}}/api/palestrantes/{{palestranteId}}",
+      "method": "PUT",
+      "sortNum": 40000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"area\": \"Cloud e DevOps\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "b1fb9e64-fd3a-44fd-ab0b-c5ed656c1923",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "74672faa-c193-4375-a0d4-42a78186884f",
+      "name": "Create: criar evento com 1 vaga",
+      "url": "{{baseUrl}}/api/eventos",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"titulo\": \"Workshop de Docker na Prática\",\n  \"descricao\": \"Containers do zero ao deploy.\",\n  \"data\": \"2030-06-10T19:00:00.000Z\",\n  \"local\": \"Laboratório 3\",\n  \"vagas\": 1,\n  \"categoria\": \"workshop\",\n  \"palestrantes\": [\n    \"{{palestranteId}}\"\n  ]\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json._id",
+          "action": "setto",
+          "value": "{{eventoId}}"
+        }
+      ]
+    },
+    {
+      "_id": "7a659942-e014-4328-851d-6845df809015",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "74672faa-c193-4375-a0d4-42a78186884f",
+      "name": "Read: listar com filtros (categoria + status)",
+      "url": "{{baseUrl}}/api/eventos?categoria=workshop&status=aberto",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "c812d76f-8dd2-4cd4-b0d8-b5ff1b518353",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "74672faa-c193-4375-a0d4-42a78186884f",
+      "name": "Read: busca no título + período",
+      "url": "{{baseUrl}}/api/eventos?busca=docker&dataInicio=2030-01-01&dataFim=2030-12-31",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "350be5e9-7ac2-4aa3-9bec-d4dc9f11deef",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "74672faa-c193-4375-a0d4-42a78186884f",
+      "name": "Read: paginação e ordenação",
+      "url": "{{baseUrl}}/api/eventos?page=1&limit=3&sort=-vagas",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "21a6e9d5-42cb-4c76-bd64-a4a3cfb28496",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "74672faa-c193-4375-a0d4-42a78186884f",
+      "name": "Read: buscar evento por ID",
+      "url": "{{baseUrl}}/api/eventos/{{eventoId}}",
+      "method": "GET",
+      "sortNum": 50000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "282744a9-c5ee-4207-99d8-011e43a419bc",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "74672faa-c193-4375-a0d4-42a78186884f",
+      "name": "Update: atualizar evento",
+      "url": "{{baseUrl}}/api/eventos/{{eventoId}}",
+      "method": "PUT",
+      "sortNum": 60000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"local\": \"Auditório Central\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "73f20e43-723b-4980-9290-e8f97ff43325",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "74672faa-c193-4375-a0d4-42a78186884f",
+      "name": "Regra 7: vagas do evento",
+      "url": "{{baseUrl}}/api/eventos/{{eventoId}}/vagas",
+      "method": "GET",
+      "sortNum": 70000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "fb9ede40-cf2b-4ef1-856d-5fbf36df6f44",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "19a4cea1-b743-4a15-99d2-032bf1aa7564",
+      "name": "Create: criar participante",
+      "url": "{{baseUrl}}/api/participantes",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nome\": \"Lívia Martins\",\n  \"email\": \"livia.martins@aluno.uni.edu.br\",\n  \"curso\": \"Sistemas de Informação\",\n  \"telefone\": \"(11) 98765-4321\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json._id",
+          "action": "setto",
+          "value": "{{participanteId}}"
+        }
+      ]
+    },
+    {
+      "_id": "8b9c9a90-ebf7-4002-8c0e-ccb851c601ba",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "19a4cea1-b743-4a15-99d2-032bf1aa7564",
+      "name": "Read: listar participantes",
+      "url": "{{baseUrl}}/api/participantes?page=1&limit=5&sort=nome",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "f29ee40f-6391-4d61-a6bc-2dd1bd06ea0f",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "19a4cea1-b743-4a15-99d2-032bf1aa7564",
+      "name": "Read: buscar participante por ID",
+      "url": "{{baseUrl}}/api/participantes/{{participanteId}}",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "5f1ef7d8-8698-4d24-9fef-615b34168fe3",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "19a4cea1-b743-4a15-99d2-032bf1aa7564",
+      "name": "Update: atualizar participante",
+      "url": "{{baseUrl}}/api/participantes/{{participanteId}}",
+      "method": "PUT",
+      "sortNum": 40000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"curso\": \"Engenharia de Software\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "33ab0308-95e5-4d75-b82c-8b3c1d4ae054",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "Create: inscrever participante no evento",
+      "url": "{{baseUrl}}/api/inscricoes",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"participante\": \"{{participanteId}}\",\n  \"evento\": \"{{eventoId}}\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json._id",
+          "action": "setto",
+          "value": "{{inscricaoId}}"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.codigo",
+          "action": "setto",
+          "value": "{{codigoInscricao}}"
+        }
+      ]
+    },
+    {
+      "_id": "4a1cb625-ef01-444c-a775-1f758fa00bd4",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "Read: listar inscrições do evento",
+      "url": "{{baseUrl}}/api/inscricoes?evento={{eventoId}}&status=confirmada",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "8921034b-4fd1-48b2-a7bd-54e23b625283",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "Read: buscar inscrição por ID",
+      "url": "{{baseUrl}}/api/inscricoes/{{inscricaoId}}",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "8472cf73-cbf7-4873-bc3f-686c9a218018",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "[409] Regra 2: inscrição duplicada",
+      "url": "{{baseUrl}}/api/inscricoes",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"participante\": \"{{participanteId}}\",\n  \"evento\": \"{{eventoId}}\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ]
+    },
+    {
+      "_id": "19cc7d89-43d1-4113-99ac-b2cce4e979a3",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "[409] Regra 1: vagas esgotadas (evento de 1 vaga)",
+      "url": "{{baseUrl}}/api/inscricoes",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"participante\": \"{{participanteLivreId}}\",\n  \"evento\": \"{{eventoId}}\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ]
+    },
+    {
+      "_id": "04df2db5-b7f4-49ba-81ec-eb1a7d8355c1",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "[409] Regra 1: vagas esgotadas (Minicurso de Node.js)",
+      "url": "{{baseUrl}}/api/inscricoes",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"participante\": \"{{participanteLivreId}}\",\n  \"evento\": \"{{eventoEsgotadoId}}\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ]
+    },
+    {
+      "_id": "3c5ccf48-8ec9-4770-abc6-b12a72a36f0b",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "[409] Regra 3: evento cancelado",
+      "url": "{{baseUrl}}/api/inscricoes",
+      "method": "POST",
+      "sortNum": 70000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"participante\": \"{{participanteLivreId}}\",\n  \"evento\": \"{{eventoCanceladoId}}\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ]
+    },
+    {
+      "_id": "2ed89244-886d-49e9-a8e0-cf25288ee953",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "Regra 4: inscritos do evento (populate)",
+      "url": "{{baseUrl}}/api/eventos/{{eventoId}}/inscritos",
+      "method": "GET",
+      "sortNum": 80000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "b36f02e3-d2ac-4fee-b4e5-74c89913a460",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "Check-in: consultar QR code da inscrição",
+      "url": "{{baseUrl}}/api/inscricoes/codigo/{{codigoInscricao}}",
+      "method": "GET",
+      "sortNum": 90000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "ca266458-1243-4664-b13f-8a46b82f99db",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "Check-in: validar QR code (registra presença)",
+      "url": "{{baseUrl}}/api/inscricoes/codigo/{{codigoInscricao}}/validar",
+      "method": "POST",
+      "sortNum": 100000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "a3bb2ae8-4eba-4926-bbd2-515563d9c523",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "[409] Check-in repetido (já validada)",
+      "url": "{{baseUrl}}/api/inscricoes/codigo/{{codigoInscricao}}/validar",
+      "method": "POST",
+      "sortNum": 110000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ]
+    },
+    {
+      "_id": "34388407-7565-438f-916c-ca554c045d56",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "Update: atualizar inscrição (tira a presença)",
+      "url": "{{baseUrl}}/api/inscricoes/{{inscricaoId}}",
+      "method": "PUT",
+      "sortNum": 120000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"presenca\": false\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "818e682e-2513-40e2-a19c-7d8ff338d056",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "Regra 6: registrar presença",
+      "url": "{{baseUrl}}/api/inscricoes/{{inscricaoId}}/presenca",
+      "method": "PATCH",
+      "sortNum": 130000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"presenca\": true\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "b78462fc-6440-4a7f-a1b0-fd0d0db96140",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "[409] Regra 10: excluir evento com inscrição",
+      "url": "{{baseUrl}}/api/eventos/{{eventoId}}",
+      "method": "DELETE",
+      "sortNum": 140000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ]
+    },
+    {
+      "_id": "0381a3b0-8348-4250-a180-f5abd12dac37",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "[409] Regra 10: excluir participante com inscrição",
+      "url": "{{baseUrl}}/api/participantes/{{participanteId}}",
+      "method": "DELETE",
+      "sortNum": 150000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ]
+    },
+    {
+      "_id": "974e894e-ba08-46b2-bbde-bfa8caf98899",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "[409] Regra 10: excluir palestrante vinculado",
+      "url": "{{baseUrl}}/api/palestrantes/{{palestranteId}}",
+      "method": "DELETE",
+      "sortNum": 160000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ]
+    },
+    {
+      "_id": "11623d75-df6d-4faa-bf2d-44cd7255c1a5",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "Regra 5: cancelar inscrição (libera a vaga)",
+      "url": "{{baseUrl}}/api/inscricoes/{{inscricaoId}}/cancelar",
+      "method": "PATCH",
+      "sortNum": 170000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "be34c750-9ddd-4f02-88bd-3b786b259d1b",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "1fec1c61-b43b-45ea-8de0-2616ed186cc8",
+      "name": "Delete: excluir inscrição",
+      "url": "{{baseUrl}}/api/inscricoes/{{inscricaoId}}",
+      "method": "DELETE",
+      "sortNum": 180000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "c8edca2e-0713-4665-a99c-4e73d2a359ef",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "8d2ca4b1-5e3e-47d0-b720-20e2d91cf203",
+      "name": "Regra 11: resumo (por categoria, mais concorridos, presença)",
+      "url": "{{baseUrl}}/api/relatorios/resumo?limite=5",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "74a76c47-9b8f-4c47-9c40-07a3b0d6b097",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "c5d0f759-6a3a-4ca5-a6ad-c666cc389aaf",
+      "name": "Participante: minhas inscrições",
+      "url": "{{baseUrl}}/api/me/inscricoes",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenParticipante}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "a7c5f803-eadc-4991-81ea-8b89fb3ed5a5",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "c5d0f759-6a3a-4ca5-a6ad-c666cc389aaf",
+      "name": "[403] Participante no cadastro geral",
+      "url": "{{baseUrl}}/api/participantes",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenParticipante}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ]
+    },
+    {
+      "_id": "aadf59e6-b3cd-47c6-b249-859c807bfdd7",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "c5d0f759-6a3a-4ca5-a6ad-c666cc389aaf",
+      "name": "Organizador: meus eventos",
+      "url": "{{baseUrl}}/api/eventos?meus=true",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenOrganizador}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "f5bc944e-60b7-4ad9-a394-f43662f3bf37",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "c5d0f759-6a3a-4ca5-a6ad-c666cc389aaf",
+      "name": "[403] Organizador editando evento de outro",
+      "url": "{{baseUrl}}/api/eventos/{{eventoHackathonId}}",
+      "method": "PUT",
+      "sortNum": 40000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"local\": \"Outro lugar\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenOrganizador}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ]
+    },
+    {
+      "_id": "56bfeda6-29c9-42af-b1f9-9f7005278c6c",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "4655c337-36ca-4374-8907-24473c902725",
+      "name": "[400] Dados inválidos (Zod)",
+      "url": "{{baseUrl}}/api/participantes",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nome\": \"A\",\n  \"email\": \"email-invalido\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "b32bbc88-c444-49d2-a566-e6a93e3e245a",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "4655c337-36ca-4374-8907-24473c902725",
+      "name": "[400] ID inválido",
+      "url": "{{baseUrl}}/api/eventos/123",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "46ccdfff-7575-4759-a756-3dd6b89a6db4",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "4655c337-36ca-4374-8907-24473c902725",
+      "name": "[404] Evento inexistente",
+      "url": "{{baseUrl}}/api/eventos/6650f1a2b3c4d5e6f7a8b9c0",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ]
+    },
+    {
+      "_id": "f202d63a-baae-48b7-9744-6c5ac11f4a10",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "57c23f11-f5a8-4f80-bcb0-a4e34fdf437b",
+      "name": "Delete: excluir evento",
+      "url": "{{baseUrl}}/api/eventos/{{eventoId}}",
+      "method": "DELETE",
+      "sortNum": 10000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "f1208b10-80da-4275-9695-0251f2753da2",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "57c23f11-f5a8-4f80-bcb0-a4e34fdf437b",
+      "name": "Delete: excluir palestrante",
+      "url": "{{baseUrl}}/api/palestrantes/{{palestranteId}}",
+      "method": "DELETE",
+      "sortNum": 20000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "6cff12c1-8dd6-436a-9b12-60ca480913ee",
+      "colId": "2b24687b-40d0-4e0f-8a38-2854177fd2e9",
+      "containerId": "57c23f11-f5a8-4f80-bcb0-a4e34fdf437b",
+      "name": "Delete: excluir participante",
+      "url": "{{baseUrl}}/api/participantes/{{participanteId}}",
+      "method": "DELETE",
+      "sortNum": 30000,
+      "created": "2026-11-29T22:27:48.839Z",
+      "modified": "2026-11-29T22:27:48.839Z",
+      "headers": [],
+      "params": [],
+      "body": {
+        "type": "none",
+        "raw": "",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenAdmin}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    }
+  ],
+  "ref": "uni-eventos"
+}

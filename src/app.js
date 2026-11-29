@@ -7,6 +7,7 @@ const swaggerSpec = require('./config/swagger');
 const routes = require('./routes');
 const notFound = require('./middlewares/notFound');
 const errorHandler = require('./middlewares/errorHandler');
+const { logInicioRequisicao } = require('./config/logBanco');
 
 const app = express();
 
@@ -20,6 +21,8 @@ const origens = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()).filter(
 // Middlewares globais
 app.use(cors(origens?.length ? { origin: origens } : undefined));
 app.use(express.json({ limit: '1mb' }));
+// Log das requisições: com LOG_DB=true, marca também a chegada (antes dos comandos no banco)
+app.use(logInicioRequisicao);
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
 // Raiz: informações básicas da API

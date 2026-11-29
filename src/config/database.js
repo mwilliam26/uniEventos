@@ -1,5 +1,6 @@
 const dns = require('dns');
 const mongoose = require('mongoose');
+const { ativarLogBanco } = require('./logBanco');
 
 // DNS públicos usados como alternativa quando o DNS local recusa consultas SRV
 const DNS_PUBLICOS = ['8.8.8.8', '1.1.1.1'];
@@ -19,6 +20,7 @@ async function conectarBanco() {
   }
 
   mongoose.set('strictQuery', true);
+  ativarLogBanco(); // LOG_DB=true: mostra os comandos enviados ao MongoDB
   const opcoes = { serverSelectionTimeoutMS: 10000 };
 
   if (process.env.DNS_SERVERS) {

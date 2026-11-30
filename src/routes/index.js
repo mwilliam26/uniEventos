@@ -3,6 +3,27 @@ const { autenticar, somenteAdmin } = require('../middlewares/auth');
 
 const router = Router();
 
+/** GET /api — boas-vindas: o que a API oferece e onde está a documentação */
+router.get('/', (req, res) => {
+  const base = `${req.protocol}://${req.get('host')}`;
+  res.json({
+    nome: 'UniEventos API',
+    descricao: 'API REST de gestão de eventos acadêmicos (CRUD com MongoDB)',
+    versao: '1.0.0',
+    status: 'online',
+    documentacao: `${base}/api-docs`,
+    autenticacao: 'POST /api/auth/login devolve um token JWT; envie-o no cabeçalho Authorization: Bearer <token>',
+    recursos: {
+      eventos: `${base}/api/eventos`,
+      palestrantes: `${base}/api/palestrantes`,
+      participantes: `${base}/api/participantes`,
+      inscricoes: `${base}/api/inscricoes`,
+      relatorios: `${base}/api/relatorios/resumo`,
+      login: `${base}/api/auth/login`,
+    },
+  });
+});
+
 // Públicas / autenticação
 router.use('/auth', require('./authRoutes'));
 
